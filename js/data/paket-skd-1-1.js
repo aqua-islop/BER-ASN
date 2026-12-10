@@ -8,7 +8,7 @@
     const PAKET_SKD_1_1 = {
       id: 'pkg-skd-paket-1-1-2026',
       examType: 'SKD',
-      title: 'SIMULASI SKD CPNS 2026 - PAKET 1.1',
+      title: 'SKD CPNS 2026',
       fileName: 'SKD_CPNS_Paket_1_1_3__1_.docx',
       regulation: 'Sesuai KepmenPANRB No. 674',
       uploadedAt: 'Bawaan Sistem',
