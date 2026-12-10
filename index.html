@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.10.8" />
+  <meta name="app-version" content="2026.12.10.10" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -251,7 +251,23 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
 
   <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
-  <script src="./js/app.js"></script>
+  <!-- Logika aplikasi (urutan muat penting: config -> data -> state -> core -> views -> exam -> main) -->
+  <script src="./js/core/config.js"></script>
+  <script src="./js/data/default-package.js"></script>
+  <script src="./js/data/registry.js"></script>
+  <script src="./js/data/paket-skd-1-1.js"></script>
+  <script src="./js/core/state.js"></script>
+  <script src="./js/core/storage.js"></script>
+  <script src="./js/core/utils.js"></script>
+  <script src="./js/core/navigation.js"></script>
+  <script src="./js/views/dashboard.js"></script>
+  <script src="./js/views/packages.js"></script>
+  <script src="./js/views/upload.js"></script>
+  <script src="./js/views/history.js"></script>
+  <script src="./js/views/review.js"></script>
+  <script src="./js/exam/mode-modal.js"></script>
+  <script src="./js/exam/engine.js"></script>
+  <script src="./js/main.js"></script>
 
   <!-- BER-ASN: notifikasi pembaruan PWA -->
   <div id="berasn-update-banner" class="hidden fixed bottom-24 md:bottom-5 left-3 right-3 md:left-auto md:right-5 md:w-[380px] z-[100] bg-slate-900 text-white shadow-2xl p-4 border border-slate-700" role="status" aria-live="polite">

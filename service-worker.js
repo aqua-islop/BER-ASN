@@ -1,11 +1,31 @@
 /* BER-ASN PWA Service Worker */
-const APP_VERSION = '2026.12.10.8';
+const APP_VERSION = '2026.12.10.10';
 const CACHE_NAME = `berasn-app-${APP_VERSION}`;
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
 const VERSION_URL = new URL('version.json', SCOPE_URL).href;
 // File CSS & JS hasil pemisahan index.html (wajib ikut di-cache agar tetap jalan offline).
-const ASSET_PATHS = ['css/style.css', 'js/tailwind-config.js', 'js/app.js', 'js/pwa-update.js'];
+const ASSET_PATHS = [
+  'css/style.css',
+  'js/tailwind-config.js',
+  'js/core/config.js',
+  'js/data/default-package.js',
+  'js/data/registry.js',
+  'js/data/paket-skd-1-1.js',
+  'js/core/state.js',
+  'js/core/storage.js',
+  'js/core/utils.js',
+  'js/core/navigation.js',
+  'js/views/dashboard.js',
+  'js/views/packages.js',
+  'js/views/upload.js',
+  'js/views/history.js',
+  'js/views/review.js',
+  'js/exam/mode-modal.js',
+  'js/exam/engine.js',
+  'js/main.js',
+  'js/pwa-update.js'
+];
 const SHELL_URLS = [
   new URL('./', SCOPE_URL).href,
   INDEX_URL,
