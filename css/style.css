@@ -1,0 +1,107 @@
+body {
+  font-family: 'Schibsted Grotesk', system-ui, sans-serif;
+  background-color: #F2EFE7;
+  color: #2E2D25;
+  -webkit-tap-highlight-color: transparent;
+}
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F2EFE7;
+}
+::-webkit-scrollbar-thumb {
+  background: #CDC8B9;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A19C8B;
+}
+*, *::before, *::after { border-radius: 0 !important; }
+#exam-overlay { height: 100dvh; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fadeIn 0.22s ease-out forwards;
+}
+.rich-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.8125rem;
+  background-color: #FCFBF8;
+}
+.rich-content th, .rich-content td {
+  border: 1px solid #CDC8B9;
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+  vertical-align: top;
+}
+.rich-content th {
+  background-color: #F7F5EF;
+  font-weight: 700;
+}
+.rich-content img {
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+  display: block;
+}
+.rich-content-inline img {
+  max-width: 100%;
+  max-height: 220px;
+  height: auto;
+  margin: 0.35rem 0;
+  display: block;
+}
+.rich-content-inline table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.4rem 0;
+  font-size: 0.75rem;
+  background-color: #FCFBF8;
+}
+.rich-content-inline th, .rich-content-inline td {
+  border: 1px solid #CDC8B9;
+  padding: 0.3rem 0.5rem;
+  text-align: left;
+}
+/* Lapisan Wallpaper Tema Kustom (Foto terlihat jelas dan tajam tanpa buram) */
+#custom-theme-bg-main {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.82;
+  filter: none;
+  pointer-events: none;
+}
+#custom-theme-bg-exam {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.55;
+  filter: none;
+  pointer-events: none;
+}
+/* Mode Border Buram / Semi-Transparan (mengikuti gaya translucent pilihan SKD/SKB) */
+body.glass-borders-on #app-content .bg-white\/95,
+body.glass-borders-on #app-content .bg-white,
+body.glass-borders-on #exam-overlay .bg-white\/95,
+body.glass-borders-on #exam-overlay .bg-white {
+  background-color: rgba(252, 251, 248, 0.72) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+body.glass-borders-on #app-content .bg-blue-50\/50 {
+  background-color: rgba(238, 243, 248, 0.68) !important;
+}
+body.glass-borders-on #app-content .bg-emerald-50\/50 {
+  background-color: rgba(237, 244, 238, 0.68) !important;
+}
+body.glass-borders-on #app-content .bg-slate-50\/80,
+body.glass-borders-on #app-content .bg-slate-50\/90,
+body.glass-borders-on #app-content .bg-slate-50 {
+  background-color: rgba(247, 245, 239, 0.65) !important;
+}
