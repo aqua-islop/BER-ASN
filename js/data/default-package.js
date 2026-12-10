@@ -1,7 +1,7 @@
     const DEFAULT_PACKAGE = {
       id: 'pkg-skd-default-2026',
       examType: 'SKD',
-      title: 'Paket Tryout SKD CPNS 2026, Standar CAT BKN',
+      title: 'SKD CPNS 2024',
       fileName: 'Paket_Bawaan_SKD_2026.docx',
       regulation: 'Sesuai KepmenPANRB No. 674',
       uploadedAt: 'Bawaan Sistem',
