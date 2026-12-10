@@ -2,12 +2,13 @@
  * Memuat paket bawaan tambahan berdasarkan js/data/packages.json.
  * Dipanggil sebelum loadAppStorage() agar paket tersedia saat rekonsiliasi data.
  */
+const PACKAGE_MANIFEST_URL = new URL('./packages.json', document.currentScript.src);
+
 async function loadBuiltinPackagesFromManifest() {
-  const manifestUrl = new URL('./data/packages.json', document.currentScript?.src || location.href);
   let manifest;
 
   try {
-    const response = await fetch(manifestUrl, { cache: 'no-store' });
+    const response = await fetch(PACKAGE_MANIFEST_URL.href, { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
     manifest = await response.json();
   } catch (error) {
@@ -32,7 +33,7 @@ async function loadBuiltinPackagesFromManifest() {
     try {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        script.src = new URL('./data/' + file, manifestUrl).href;
+        script.src = new URL(file, PACKAGE_MANIFEST_URL).href;
         script.onload = resolve;
         script.onerror = () => reject(new Error('Gagal memuat ' + file));
         document.head.appendChild(script);
