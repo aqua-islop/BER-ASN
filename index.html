@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#102B55" />
+  <meta name="application-name" content="BER-ASN" />
+  <meta name="app-version" content="2026.12.10.8" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BER-ASN" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>BER-ASN | Simulasi SKD &amp; SKB</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Schibsted Grotesk -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Mammoth.js untuk membaca file .docx langsung di browser -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="./js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body class="min-h-[100dvh] flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
+
+  <!-- ==================== SIDEBAR DESKTOP ==================== -->
+  <aside id="desktop-sidebar" class="hidden md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 bg-slate-900 text-white z-30 shadow-xl">
+    <div class="p-4 flex items-center gap-3">
+      <div class="w-10 h-10 bg-blue-600 flex items-center justify-center shadow-lg shrink-0">
+        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>
+      </div>
+      <h1 class="sr-only">SIMULASI SKD &amp; SKB CPNS</h1>
+    </div>
+
+    <nav class="flex-1 px-4 py-4 space-y-2">
+      <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Beranda Dashboard
+      </button>
+
+      <button onclick="navigateTo('packages')" data-nav="packages" class="nav-btn w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <span class="flex items-center gap-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+          Bank Soal
+        </span>
+        <span id="sidebar-pkg-count" class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5">1</span>
+      </button>
+
+      <button onclick="navigateTo('upload')" data-nav="upload" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        Unggah Soal Baru
+      </button>
+
+      <button onclick="navigateTo('scores')" data-nav="scores" class="nav-btn w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
+        <span class="flex items-center gap-3">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Pencatatan &amp; Skor
+        </span>
+        <span id="sidebar-score-count" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5">0</span>
+      </button>
+    </nav>
+
+    <div class="p-4 m-4 bg-slate-800/80">
+      <div class="flex items-center gap-2 text-xs font-semibold text-amber-400 mb-1.5">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+        Ambang Batas SKD 2026
+      </div>
+      <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
+        <div class="bg-slate-900/90 p-2">
+          <div class="text-slate-400 text-[11px]">TWK</div>
+          <div class="font-bold text-white">65</div>
+        </div>
+        <div class="bg-slate-900/90 p-2">
+          <div class="text-slate-400 text-[11px]">TIU</div>
+          <div class="font-bold text-white">80</div>
+        </div>
+        <div class="bg-slate-900/90 p-2">
+          <div class="text-slate-400 text-[11px]">TKP</div>
+          <div class="font-bold text-white">166</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== MOBILE TOP HEADER ==================== -->
+  <header id="mobile-header" class="sr-only"><h1>SIMULASI SKD &amp; SKB CPNS</h1></header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="main-wrapper" class="relative flex-1 md:pl-72 min-h-[100dvh] flex flex-col">
+    <!-- Background Tema Kustom -->
+    <div id="custom-theme-bg-main" class="hidden fixed inset-0 md:left-72 z-0"></div>
+    <div id="app-content" class="relative z-10 flex-1 max-w-6xl w-full mx-auto p-3.5 sm:p-5 lg:p-6">
+      <div class="flex items-center justify-center py-10 text-slate-500 text-sm">Memuat...</div>
+    </div>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 inset-x-0 bg-white z-30 flex justify-around items-center px-1 py-1.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <button onclick="navigateTo('dashboard')" data-mnav="dashboard" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span class="text-xs font-medium">Beranda</span>
+    </button>
+    <button onclick="navigateTo('packages')" data-mnav="packages" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+      <span class="text-xs font-medium">Bank Soal</span>
+    </button>
+    <button onclick="navigateTo('upload')" data-mnav="upload" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+      <span class="text-xs font-medium">Unggah</span>
+    </button>
+    <button onclick="navigateTo('scores')" data-mnav="scores" class="mnav-btn flex flex-col items-center justify-center py-1.5 px-3 text-slate-500 min-w-[68px]">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      <span class="text-xs font-medium">Skor</span>
+    </button>
+  </nav>
+
+  <!-- ==================== FULLSCREEN EXAM OVERLAY (CAT MODE) ==================== -->
+  <div id="exam-overlay" class="hidden fixed inset-0 bg-slate-100 z-50 flex flex-col">
+    <!-- Background Tema Kustom saat Mengerjakan Soal -->
+    <div id="custom-theme-bg-exam" class="hidden fixed inset-0 z-0"></div>
+
+    <div class="relative z-10 bg-slate-900 text-white px-4 py-3 flex items-center justify-between shadow-lg shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="confirmExitExam()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Keluar Ujian">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <div class="truncate">
+          <div id="exam-title" class="font-bold text-sm sm:text-base truncate">SIMULASI SKD &amp; SKB CPNS</div>
+          <div id="exam-subtitle" class="text-xs text-slate-400">110 soal, simulasi CAT</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div id="exam-timer-box" class="bg-slate-800 px-3 py-1.5 flex items-center gap-2">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span id="exam-timer" class="font-mono font-bold text-sm sm:text-base text-amber-300">01:40:00</span>
+        </div>
+
+        <button onclick="confirmFinishExam()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-semibold text-xs sm:text-sm px-3.5 py-2 shadow transition">
+          Selesai Ujian
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-10 flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 lg:p-6">
+        <div class="max-w-3xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+              <span id="q-number-badge" class="bg-slate-900 text-white font-bold text-xs sm:text-sm px-3 py-1.5">Soal No. 1</span>
+              <span id="q-category-badge" class="bg-blue-100 text-blue-800 font-semibold text-xs px-3 py-1.5">TWK - Nasionalisme</span>
+            </div>
+            <button onclick="toggleQuestionDrawer()" class="lg:hidden bg-slate-100 text-slate-700 font-semibold text-xs px-3 py-1.5 flex items-center gap-1.5 shadow-sm">
+              <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              Daftar Nomor (<span id="mobile-answered-count">0</span>/<span id="mobile-total-count">110</span>)
+            </button>
+          </div>
+
+          <article class="bg-white/95 p-4 sm:p-5 shadow-sm mb-3">
+            <div id="q-text" class="rich-content text-slate-800 text-sm sm:text-base leading-relaxed font-medium overflow-x-auto"></div>
+            <div id="q-figural-container" class="hidden mt-4 pt-4 overflow-x-auto"></div>
+          </article>
+
+          <div id="q-options" class="space-y-3 mb-4"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-2 pb-6">
+            <button id="btn-prev-q" onclick="prevQuestion()" class="px-4 py-3 bg-slate-100 text-slate-700 font-semibold text-sm hover:bg-slate-200 active:scale-95 transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+              Sebelumnya
+            </button>
+
+            <button id="btn-flag-q" onclick="toggleFlagQuestion()" class="px-4 py-3 bg-amber-50 text-amber-800 font-semibold text-sm hover:bg-amber-100 active:scale-95 transition flex items-center gap-2">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M3 6a3 3 0 013-3h10a1 1 0 01.8 1.6L14.25 8l2.55 3.4A1 1 0 0116 13H6a1 1 0 00-1 1v3a1 1 0 11-2 0V6z"/></svg>
+              <span id="btn-flag-text">Ragu-ragu</span>
+            </button>
+
+            <button id="btn-next-q" onclick="nextQuestion()" class="px-5 py-3 bg-blue-600 text-white font-semibold text-sm hover:bg-blue-700 active:scale-95 transition flex items-center gap-2 shadow-sm">
+              Simpan &amp; Lanjutkan
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="question-grid-panel" class="hidden lg:flex lg:w-80 bg-white/95 flex-col shrink-0 fixed lg:static inset-0 z-40">
+        <div class="p-4 flex items-center justify-between bg-slate-50">
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">Navigasi Nomor Soal</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Dijawab: <strong id="grid-answered" class="text-emerald-600">0</strong> / Belum: <strong id="grid-unanswered" class="text-rose-600">110</strong></p>
+          </div>
+          <button onclick="toggleQuestionDrawer()" class="lg:hidden p-2 bg-slate-200 text-slate-700">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <div id="exam-category-shortcuts" class="px-4 py-2.5 flex gap-1.5 text-xs bg-white">
+          <button onclick="jumpToCategory('TWK')" class="flex-1 py-1.5 bg-blue-50 text-blue-700 font-semibold hover:bg-blue-100">TWK</button>
+          <button onclick="jumpToCategory('TIU')" class="flex-1 py-1.5 bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100">TIU</button>
+          <button onclick="jumpToCategory('TKP')" class="flex-1 py-1.5 bg-purple-50 text-purple-700 font-semibold hover:bg-purple-100">TKP</button>
+        </div>
+
+        <div class="px-4 py-2 flex items-center justify-between text-xs text-slate-600">
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-emerald-500 inline-block"></span> Dijawab</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-amber-400 inline-block"></span> Ragu</span>
+          <span class="flex items-center gap-1"><span class="w-3 h-3 bg-slate-200 inline-block"></span> Kosong</span>
+        </div>
+
+        <div id="exam-number-grid" class="flex-1 overflow-y-auto p-4 grid grid-cols-5 gap-2 content-start"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN EMBEDDED HTML EXAM VIEWER ==================== -->
+  <div id="html-viewer-overlay" class="hidden fixed inset-0 bg-slate-900 z-50 flex flex-col">
+    <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between shrink-0 shadow-lg">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="closeHtmlExamViewer()" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-1.5 text-xs font-semibold">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          Dashboard
+        </button>
+        <div class="truncate">
+          <div id="html-viewer-title" class="font-bold text-sm sm:text-base truncate">Ujian HTML Tersimpan</div>
+          <div id="html-viewer-subtitle" class="text-xs text-slate-400 truncate">File HTML, tersimpan di perangkat</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="finishHtmlExamAndRecordScore()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs sm:text-sm px-3.5 py-2 shadow transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Selesai &amp; Catat Skor
+        </button>
+      </div>
+    </div>
+    <iframe id="html-exam-iframe" class="flex-1 w-full h-full bg-white" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups"></iframe>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL & TOAST ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white max-w-lg w-full p-4 shadow-2xl animate-fade-in my-auto">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 mb-2">Konfirmasi</h3>
+      <div id="modal-body" class="text-sm text-slate-600 mb-4 leading-relaxed"></div>
+      <div id="modal-actions" class="flex flex-wrap justify-end gap-2.5"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed top-4 right-4 z-[60] space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+  <script src="./js/app.js"></script>
+
+  <!-- BER-ASN: notifikasi pembaruan PWA -->
+  <div id="berasn-update-banner" class="hidden fixed bottom-24 md:bottom-5 left-3 right-3 md:left-auto md:right-5 md:w-[380px] z-[100] bg-slate-900 text-white shadow-2xl p-4 border border-slate-700" role="status" aria-live="polite">
+    <div class="flex items-start gap-3">
+      <img src="./icons/icon-192.png" alt="Logo BER-ASN" class="w-10 h-10 shrink-0 rounded-xl object-contain bg-white p-0.5" />
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-sm">Pembaruan BER-ASN tersedia</div>
+        <p class="text-xs text-slate-300 mt-1">Anda ingin memperbarui ke versi terbaru?</p>
+        <div class="flex justify-end gap-2 mt-3">
+          <button id="berasn-update-later" type="button" class="px-3 py-2 text-xs font-semibold bg-slate-700 hover:bg-slate-600">Nanti</button>
+          <button id="berasn-update-now" type="button" class="px-3 py-2 text-xs font-bold bg-blue-600 hover:bg-blue-500">Perbarui Sekarang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="./js/pwa-update.js"></script>
+
+</body>
+</html>
