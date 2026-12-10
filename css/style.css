@@ -105,3 +105,31 @@ body.glass-borders-on #app-content .bg-slate-50\/90,
 body.glass-borders-on #app-content .bg-slate-50 {
   background-color: rgba(247, 245, 239, 0.65) !important;
 }
+
+/* ===== Sidebar kiri (tablet & PC) ===== */
+:root { --sidebar-w: 17rem; }
+#desktop-sidebar {
+  width: var(--sidebar-w);
+  transform: translateX(-100%);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+body.sidebar-open #desktop-sidebar { transform: translateX(0); }
+#main-wrapper { transition: padding-left 0.25s ease; }
+/* PC & tablet landscape: sidebar mendorong konten. Wallpaper (fixed inset-0) tetap penuh layar. */
+@media (min-width: 1024px) {
+  body.sidebar-open #main-wrapper { padding-left: var(--sidebar-w); }
+}
+/* Sidebar ikut transparan/buram dengan nilai yang sama, hanya saat mode buram ON. */
+body.glass-borders-on #desktop-sidebar {
+  background-color: rgba(46, 45, 37, 0.72) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+/* ===== Tablet ===== */
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root { --sidebar-w: 16rem; }
+  #app-content { padding-left: 2.25rem; }
+}
+@media (min-width: 768px) and (max-width: 1366px) and (orientation: landscape) and (max-height: 820px) {
+  #app-content { padding-top: 1rem; padding-bottom: 1rem; }
+}
