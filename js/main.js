@@ -3,6 +3,7 @@
      */
     async function initApp() {
       try {
+        await loadBuiltinPackagesFromManifest();
         await loadAppStorage();
       } catch (err) {
         console.error('Init storage error:', err);
