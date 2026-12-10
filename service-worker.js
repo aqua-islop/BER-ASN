@@ -1,5 +1,5 @@
 /* BER-ASN PWA Service Worker */
-const APP_VERSION = '2026.12.10.10';
+const APP_VERSION = '2026.12.10.11';
 const CACHE_NAME = `berasn-app-${APP_VERSION}`;
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
@@ -16,6 +16,7 @@ const ASSET_PATHS = [
   'js/core/storage.js',
   'js/core/utils.js',
   'js/core/navigation.js',
+  'js/core/sidebar.js',
   'js/views/dashboard.js',
   'js/views/packages.js',
   'js/views/upload.js',

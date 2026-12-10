@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.10.10" />
+  <meta name="app-version" content="2026.12.10.11" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -28,13 +28,16 @@
 <body class="min-h-[100dvh] flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
 
   <!-- ==================== SIDEBAR DESKTOP ==================== -->
-  <aside id="desktop-sidebar" class="hidden md:flex md:w-72 md:flex-col md:fixed md:inset-y-0 bg-slate-900 text-white z-30 shadow-xl">
+  <aside id="desktop-sidebar" class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-slate-900 text-white z-40 shadow-xl" aria-label="Menu utama">
     <div class="p-4 flex items-center gap-3">
-      <div class="w-10 h-10 bg-blue-600 flex items-center justify-center shadow-lg shrink-0">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
-        </svg>
+      <img src="./icons/icon-192.png" alt="Logo BER-ASN" class="w-14 h-14 shrink-0 object-contain" />
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-base leading-tight">BER-ASN</div>
+        <div class="text-[11px] text-slate-400 leading-tight mt-0.5">Simulasi SKD &amp; SKB</div>
       </div>
+      <button id="sidebar-close-btn" type="button" onclick="setSidebarOpen(false)" class="p-2 text-slate-300 hover:bg-slate-800 hover:text-white transition shrink-0" title="Sembunyikan menu" aria-label="Sembunyikan menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
+      </button>
       <h1 class="sr-only">SIMULASI SKD &amp; SKB CPNS</h1>
     </div>
 
@@ -65,36 +68,21 @@
         <span id="sidebar-score-count" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5">0</span>
       </button>
     </nav>
-
-    <div class="p-4 m-4 bg-slate-800/80">
-      <div class="flex items-center gap-2 text-xs font-semibold text-amber-400 mb-1.5">
-        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-        Ambang Batas SKD 2026
-      </div>
-      <div class="grid grid-cols-3 gap-1.5 text-center text-xs">
-        <div class="bg-slate-900/90 p-2">
-          <div class="text-slate-400 text-[11px]">TWK</div>
-          <div class="font-bold text-white">65</div>
-        </div>
-        <div class="bg-slate-900/90 p-2">
-          <div class="text-slate-400 text-[11px]">TIU</div>
-          <div class="font-bold text-white">80</div>
-        </div>
-        <div class="bg-slate-900/90 p-2">
-          <div class="text-slate-400 text-[11px]">TKP</div>
-          <div class="font-bold text-white">166</div>
-        </div>
-      </div>
-    </div>
   </aside>
+
+  <!-- Scrim (hanya saat sidebar menimpa konten di tablet portrait) & handle buka sidebar -->
+  <div id="sidebar-scrim" class="hidden fixed inset-0 bg-slate-900/40 z-30" onclick="setSidebarOpen(false)"></div>
+  <button id="sidebar-open-btn" type="button" onclick="setSidebarOpen(true)" class="hidden fixed left-0 top-1/2 -translate-y-1/2 z-30 w-7 h-16 items-center justify-center bg-slate-900 text-white shadow-lg hover:bg-slate-800 transition" title="Tampilkan menu" aria-label="Tampilkan menu">
+    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+  </button>
 
   <!-- ==================== MOBILE TOP HEADER ==================== -->
   <header id="mobile-header" class="sr-only"><h1>SIMULASI SKD &amp; SKB CPNS</h1></header>
 
   <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main id="main-wrapper" class="relative flex-1 md:pl-72 min-h-[100dvh] flex flex-col">
+  <main id="main-wrapper" class="relative flex-1 min-h-[100dvh] flex flex-col">
     <!-- Background Tema Kustom -->
-    <div id="custom-theme-bg-main" class="hidden fixed inset-0 md:left-72 z-0"></div>
+    <div id="custom-theme-bg-main" class="hidden fixed inset-0 z-0"></div>
     <div id="app-content" class="relative z-10 flex-1 max-w-6xl w-full mx-auto p-3.5 sm:p-5 lg:p-6">
       <div class="flex items-center justify-center py-10 text-slate-500 text-sm">Memuat...</div>
     </div>
@@ -267,6 +255,7 @@
   <script src="./js/views/review.js"></script>
   <script src="./js/exam/mode-modal.js"></script>
   <script src="./js/exam/engine.js"></script>
+  <script src="./js/core/sidebar.js"></script>
   <script src="./js/main.js"></script>
 
   <!-- BER-ASN: notifikasi pembaruan PWA -->
