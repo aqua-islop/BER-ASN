@@ -63,14 +63,11 @@
 
     async function loadAppStorage() {
       const savedPkgs = await dbGetItem('cpns_packages_v2');
-      if (Array.isArray(savedPkgs) && savedPkgs.length > 0) {
-        const builtinPkgs = getBuiltinPackages();
-        const builtinIds = new Set(builtinPkgs.map(p => p.id));
-        const customPkgs = savedPkgs.filter(p => p && !builtinIds.has(p.id));
-        AppState.packages = [...builtinPkgs, ...customPkgs];
-      } else {
-        AppState.packages = getBuiltinPackages();
-      }
+      // Hanya payload yang benar-benar tersimpan di perangkat yang dianggap diunduh.
+      // Data lama (paket bawaan maupun unggahan pengguna) tetap dipertahankan.
+      AppState.packages = Array.isArray(savedPkgs)
+        ? savedPkgs.filter(pkg => pkg && typeof pkg.id === 'string')
+        : [];
 
       const savedScores = await dbGetItem('cpns_scores_v2');
       AppState.scoreHistory = Array.isArray(savedScores) ? savedScores : [];
