@@ -1,5 +1,5 @@
 /* BER-ASN PWA Service Worker */
-const APP_VERSION = '2026.12.11.1';
+const APP_VERSION = '2026.12.11.2';
 const CACHE_NAME = `berasn-app-${APP_VERSION}`;
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
@@ -69,28 +69,22 @@ async function fetchFresh(url) {
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    for (const url of SHELL_URLS) {
-      try {
-        const response = await fetchFresh(url);
-        await cache.put(cleanUrl(url), response.clone());
-      } catch (error) {
-        // File opsional dapat terisi pada kunjungan online berikutnya.
-        console.warn('BER-ASN cache install:', url, error);
-      }
+
+    // Jangan aktifkan worker baru jika shell inti gagal diunduh.
+    const shellResponses = await Promise.all(SHELL_URLS.map(async url => [url, await fetchFresh(url)]));
+    for (const [url, response] of shellResponses) {
+      await cache.put(cleanUrl(url), response.clone());
     }
 
-    try {
-      const manifestResponse = await fetchFresh(MANIFEST_URL);
-      await cache.put(MANIFEST_URL, manifestResponse.clone());
-      const packageUrls = await getManifestPackageUrls(manifestResponse);
-      for (const url of packageUrls) {
-        const response = await fetchFresh(url);
-        await cache.put(url, response.clone());
-      }
-    } catch (error) {
-      console.warn('BER-ASN: cache paket tambahan belum lengkap.', error);
+    const manifestResponse = await fetchFresh(MANIFEST_URL);
+    const packageUrls = await getManifestPackageUrls(manifestResponse);
+    const packageResponses = await Promise.all(packageUrls.map(async url => [url, await fetchFresh(url)]));
+    await cache.put(MANIFEST_URL, manifestResponse.clone());
+    for (const [url, response] of packageResponses) {
+      await cache.put(url, response.clone());
     }
 
+    // Worker lama tetap aktif jika salah satu unduhan di atas gagal.
     await self.skipWaiting();
   })());
 });
@@ -104,6 +98,10 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'BERASN_GET_VERSION') {
+    event.ports?.[0]?.postMessage({ ok: true, version: APP_VERSION });
+    return;
+  }
   if (event.data?.type !== 'BERASN_APPLY_UPDATE') return;
   const port = event.ports?.[0];
 
