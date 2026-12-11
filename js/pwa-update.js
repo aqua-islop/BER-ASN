@@ -90,31 +90,21 @@
   async function waitForUpdatedWorker() {
     if (!registration) throw new Error('Registrasi service worker belum tersedia.');
     await registration.update();
-    const deadline = Date.now() + 45000;
-
+    const deadline = Date.now() + 30000;
     while (Date.now() < deadline) {
-      let waiting = registration.waiting;
       const installing = registration.installing;
-
-      if (!waiting && installing) {
+      if (installing) {
         await new Promise(resolve => {
-          if (installing.state === 'installed' || installing.state === 'activated' || installing.state === 'redundant') return resolve();
+          if (installing.state === 'activated' || installing.state === 'redundant') return resolve();
           const check = () => {
-            if (installing.state === 'installed' || installing.state === 'activated' || installing.state === 'redundant') {
+            if (installing.state === 'activated' || installing.state === 'redundant') {
               installing.removeEventListener('statechange', check);
               resolve();
             }
           };
           installing.addEventListener('statechange', check);
-          setTimeout(resolve, 20000);
         });
-        waiting = registration.waiting;
       }
-
-      if (waiting && waiting.state === 'installed') {
-        waiting.postMessage({ type: 'BERASN_ACTIVATE_UPDATE' });
-      }
-
       const active = registration.active;
       if (active && active.state === 'activated') {
         const version = await readWorkerVersion(active);
