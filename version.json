@@ -1,6 +1,7 @@
 {
-  "version": "2026.12.12.4",
+  "version": "2026.12.12.5",
   "changes": [
+    "Perombakan aturan layout drawer nomor untuk HP dan tablet portrait: panel memakai batas atas-bawah viewport tanpa tinggi tetap, sedangkan daftar nomor mengisi sisa ruang dan tetap dapat di-scroll. Auto-hide setelah pemilihan tetap aktif.",
     "Memperbaiki tinggi drawer nomor pada HP dan tablet portrait agar area nomor dapat di-scroll, dengan auto-hide setelah memilih nomor atau kategori tetap aktif.",
     "Menstabilkan lapisan wallpaper halaman utama pada viewport layar penuh agar tidak ikut bergeser saat halaman di-scroll; wallpaper ujian tetap menggunakan lapisan terpisah.",
     "Merapikan status buka/tutup navigasi nomor soal agar class tampilan selalu disetel secara eksplisit, mempertahankan auto-hide setelah nomor atau kategori dipilih, dan membatasi area scroll daftar nomor agar dapat di-swipe setiap kali dibuka.",
