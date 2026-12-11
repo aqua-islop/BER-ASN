@@ -134,9 +134,6 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
 #custom-theme-bg-exam {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100lvh;
   background-position: center top;
 }
 #main-wrapper {
