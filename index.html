@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.11.10" />
+  <meta name="app-version" content="2026.12.11.11" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -27,6 +27,9 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
 
+  <!-- Wallpaper global: tetap di belakang seluruh halaman -->
+  <div id="custom-theme-bg-main" class="hidden fixed inset-0 z-0"></div>
+
   <!-- ==================== SIDEBAR DESKTOP / TABLET ==================== -->
   <aside id="desktop-sidebar" class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-slate-900 text-white z-40 shadow-xl" aria-label="Menu utama">
     <div class="sidebar-header flex items-center gap-3 p-3">
@@ -45,9 +48,7 @@
   <header id="mobile-header" class="sr-only"><h1>SIMULASI SKD &amp; SKB CPNS</h1></header>
 
   <!-- ==================== MAIN CONTENT AREA ==================== -->
-  <main id="main-wrapper" class="relative flex-1 min-h-[100dvh] flex flex-col">
-    <!-- Background Tema Kustom -->
-    <div id="custom-theme-bg-main" class="hidden fixed inset-0 z-0"></div>
+  <main id="main-wrapper" class="relative z-10 flex-1 min-h-[100dvh] flex flex-col">
     <div id="app-content" class="relative z-10 flex-1 max-w-6xl w-full mx-auto p-3.5 sm:p-5 lg:p-6">
       <div class="flex items-center justify-center py-10 text-slate-500 text-sm">Memuat...</div>
     </div>
