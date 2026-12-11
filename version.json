@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.11.4",
+  "version": "2026.12.11.5",
   "changes": [
-    "Memperbaiki agar pemberitahuan pembaruan tetap tersimpan setelah pop-up ditutup.",
-    "Kartu pembaruan tetap muncul di bawah dashboard sampai pembaruan dikonfirmasi.",
-    "Mempertahankan mekanisme pembaruan otomatis aplikasi yang sudah digunakan sebelumnya."
+    "Memperbaiki pemulihan pemberitahuan pembaruan yang sebelumnya sudah pernah muncul tetapi belum dikonfirmasi.",
+    "Kartu pembaruan tetap ditampilkan meskipun service worker lebih dahulu memuat versi aplikasi terbaru.",
+    "Mempertahankan pembaruan otomatis aplikasi dan pembaruan bank soal tanpa mengubah data lokal."
   ]
 }
