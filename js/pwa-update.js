@@ -57,7 +57,7 @@
     const changes = Array.isArray(latestInfo.changes) ? latestInfo.changes : [];
     const modal = document.createElement('div');
     modal.id = 'berasn-update-detail-modal';
-    modal.className = 'fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4';
+    modal.className = 'fixed inset-0 z-[10000] flex items-center justify-center bg-slate-950/60 p-4';
     modal.innerHTML = `
       <section role="dialog" aria-modal="true" aria-labelledby="berasn-update-detail-title" class="max-h-[80vh] w-full max-w-lg overflow-y-auto bg-white p-4 shadow-2xl">
         <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
@@ -170,7 +170,7 @@
     const changes = Array.isArray(latestInfo.changes) ? latestInfo.changes : [];
     const popup = document.createElement('div');
     popup.id = 'berasn-update-popup';
-    popup.className = 'fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/60 p-4';
+    popup.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 p-4';
     popup.innerHTML = `
       <section role="dialog" aria-modal="true" class="w-full max-w-md bg-white p-4 shadow-2xl">
         <div class="flex items-start justify-between gap-3">
@@ -205,12 +205,10 @@
         // Versi lama pernah menampilkan pop-up tetapi belum memiliki penanda
         // "sudah diterapkan". Gunakan jejak pop-up lama untuk memulihkan notice
         // jika service worker telanjur memuat shell versi terbaru.
-        const legacyNoticeExists = Object.keys(localStorage).some(key =>
-          key.startsWith('beras_update_popup_')
-        );
+        const popupSeenForVersion = localStorage.getItem('beras_update_popup_' + version) === '1';
         if (appliedVersion === version) {
           localStorage.removeItem(PENDING_UPDATE_KEY);
-        } else if (version !== APP_VERSION || pendingVersion === version || legacyNoticeExists) {
+        } else if (version !== APP_VERSION || pendingVersion === version || popupSeenForVersion) {
           localStorage.setItem(PENDING_UPDATE_KEY, version);
         }
       } catch (_) {}
