@@ -1,5 +1,22 @@
 {
   "packages": [
-    "paket-skd-1-1.js"
+    {
+      "id": "pkg-skd-default-2026",
+      "examType": "SKD",
+      "title": "SKD CPNS 2024",
+      "file": "default-package.js",
+      "questionCount": 110,
+      "durationMinutes": 100,
+      "description": "Paket bawaan utama SKD, mencakup TWK, TIU, dan TKP."
+    },
+    {
+      "id": "pkg-skd-paket-1-1-2026",
+      "examType": "SKD",
+      "title": "SKD CPNS 2026",
+      "file": "paket-skd-1-1.js",
+      "questionCount": 110,
+      "durationMinutes": 100,
+      "description": "Paket latihan SKD tambahan tahun 2026."
+    }
   ]
 }
