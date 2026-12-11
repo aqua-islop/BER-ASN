@@ -44,6 +44,7 @@
     }
 
     function openExamOverlayUI() {
+      closeQuestionDrawer();
       const overlay = document.getElementById('exam-overlay');
       const titleEl = document.getElementById('exam-title');
       const subEl = document.getElementById('exam-subtitle');
@@ -170,10 +171,7 @@
         AppState.exam.currentIndex = idx;
         renderExamQuestion();
         renderExamNumberGrid();
-        const panel = document.getElementById('question-grid-panel');
-        if (panel && window.innerWidth < 1024) {
-          panel.classList.add('hidden');
-        }
+        closeQuestionDrawer();
       }
     }
 
@@ -184,12 +182,25 @@
       }
     }
 
+    function openQuestionDrawer() {
+      const panel = document.getElementById('question-grid-panel');
+      if (!panel || window.innerWidth >= 1024) return;
+      panel.classList.remove('hidden');
+      panel.classList.add('flex');
+    }
+
+    function closeQuestionDrawer() {
+      const panel = document.getElementById('question-grid-panel');
+      if (!panel || window.innerWidth >= 1024) return;
+      panel.classList.add('hidden');
+      panel.classList.remove('flex');
+    }
+
     function toggleQuestionDrawer() {
       const panel = document.getElementById('question-grid-panel');
-      if (panel) {
-        panel.classList.toggle('hidden');
-        panel.classList.toggle('flex');
-      }
+      if (!panel) return;
+      if (panel.classList.contains('hidden')) openQuestionDrawer();
+      else closeQuestionDrawer();
     }
 
     function renderExamNumberGrid() {
