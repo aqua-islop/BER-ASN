@@ -106,30 +106,23 @@ body.glass-borders-on #app-content .bg-slate-50 {
   background-color: rgba(247, 245, 239, 0.65) !important;
 }
 
-/* ===== Sidebar kiri (tablet & PC) ===== */
-:root { --sidebar-w: 17rem; }
-#desktop-sidebar {
-  width: var(--sidebar-w);
-  transform: translateX(-100%);
-  transition: transform 0.25s ease, background-color 0.25s ease;
-}
-body.sidebar-open #desktop-sidebar { transform: translateX(0); }
-#main-wrapper { transition: padding-left 0.25s ease; }
-/* PC & tablet landscape: sidebar mendorong konten. Wallpaper (fixed inset-0) tetap penuh layar. */
-@media (min-width: 1024px) {
-  body.sidebar-open #main-wrapper { padding-left: var(--sidebar-w); }
-}
-/* Sidebar ikut transparan/buram dengan nilai yang sama, hanya saat mode buram ON. */
-body.glass-borders-on #desktop-sidebar {
-  background-color: rgba(46, 45, 37, 0.72) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-/* ===== Tablet ===== */
-@media (min-width: 768px) and (max-width: 1023px) {
-  :root { --sidebar-w: 16rem; }
-  #app-content { padding-left: 2.25rem; }
-}
-@media (min-width: 768px) and (max-width: 1366px) and (orientation: landscape) and (max-height: 820px) {
-  #app-content { padding-top: 1rem; padding-bottom: 1rem; }
-}
+/* ===== Sidebar PC & tablet: panel penuh / mini rail ===== */
+:root{--sidebar-expanded-w:17rem;--sidebar-mini-w:4.25rem}
+#desktop-sidebar{width:var(--sidebar-expanded-w);transform:translateX(0);transition:width .24s ease,background-color .25s ease;overflow-x:hidden}
+#main-wrapper{padding-left:var(--sidebar-expanded-w);transition:padding-left .24s ease}
+#desktop-sidebar .sidebar-logo{width:3rem;height:3rem}
+#desktop-sidebar .sidebar-brand-text,#desktop-sidebar .sidebar-label,#desktop-sidebar .sidebar-count{opacity:1;transition:opacity .12s ease}
+#desktop-sidebar .sidebar-nav-btn{min-height:2.75rem;white-space:nowrap}
+body.sidebar-collapsed #desktop-sidebar{width:var(--sidebar-mini-w)}
+body.sidebar-collapsed #main-wrapper{padding-left:var(--sidebar-mini-w)}
+body.sidebar-collapsed #desktop-sidebar .sidebar-header{justify-content:center;flex-wrap:wrap;gap:.25rem;padding:.65rem .35rem}
+body.sidebar-collapsed #desktop-sidebar .sidebar-logo{width:2.35rem;height:2.35rem}
+body.sidebar-collapsed #desktop-sidebar .sidebar-brand-text,body.sidebar-collapsed #desktop-sidebar .sidebar-label,body.sidebar-collapsed #desktop-sidebar .sidebar-count{display:none}
+body.sidebar-collapsed #desktop-sidebar .sidebar-toggle{padding:.45rem}
+body.sidebar-collapsed #desktop-sidebar .sidebar-nav{padding-left:.45rem;padding-right:.45rem}
+body.sidebar-collapsed #desktop-sidebar .sidebar-nav-btn{justify-content:center;padding-left:.5rem;padding-right:.5rem}
+body.sidebar-collapsed #desktop-sidebar .sidebar-nav-btn>span.flex{justify-content:center}
+body.sidebar-collapsed #desktop-sidebar .sidebar-nav-btn svg{width:1.35rem;height:1.35rem}
+body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@media(min-width:768px) and (max-width:1023px){:root{--sidebar-expanded-w:15rem;--sidebar-mini-w:4rem}}
+@media(min-width:768px) and (max-width:1366px) and (orientation:landscape) and (max-height:820px){#app-content{padding-top:1rem;padding-bottom:1rem}}
