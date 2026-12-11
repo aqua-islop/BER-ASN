@@ -1,6 +1,7 @@
 {
-  "version": "2026.12.11.11",
+  "version": "2026.12.12.1",
   "changes": [
+    "Memperbaiki scroll daftar nomor soal saat menu navigasi ujian dibuka di HP, agar seluruh nomor hingga akhir dapat digulir tanpa perlu mengetuk nomor tertentu terlebih dahulu.",
     "Wallpaper kustom kini menjadi lapisan global di belakang seluruh halaman, sehingga tetap terlihat dan diam saat berpindah halaman maupun scroll.",
     "Menggunakan satuan CSS 100lvh agar tinggi layar stabil dan tidak berubah mengikuti kemunculan bilah browser mobile.",
     "Wallpaper dibuat tetap stabil saat halaman di-scroll, termasuk di browser mobile.",
