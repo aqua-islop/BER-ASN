@@ -1,6 +1,10 @@
 (() => {
   const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
-  let latestInfo = null;
+  const UPDATE_INFO_KEY = 'beras_update_info';
+  let latestInfo = (() => {
+    try { return JSON.parse(localStorage.getItem(UPDATE_INFO_KEY) || 'null'); }
+    catch (_) { return null; }
+  })();
   let registration = null;
   let applying = false;
   const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -166,11 +170,13 @@
       const info = await response.json();
       if (!info?.version) return;
       latestInfo = info;
+      try { localStorage.setItem(UPDATE_INFO_KEY, JSON.stringify(info)); } catch (_) {}
       if (updateAvailable()) {
         updateCard();
         maybeShowFirstPopup();
       } else {
         document.getElementById('berasn-update-card')?.remove();
+        try { localStorage.removeItem(UPDATE_INFO_KEY); } catch (_) {}
       }
     } catch (_) { /* Tetap gunakan versi yang sudah tersimpan saat offline. */ }
   }
@@ -182,6 +188,7 @@
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', async () => {
       observeDashboard();
+      updateCard();
       try {
         registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
         await checkVersion();
