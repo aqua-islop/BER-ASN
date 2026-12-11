@@ -50,7 +50,7 @@
                 Kerjakan
               </button>
             `}
-            ${!pkg.isDefault ? `
+            ${true ? `
               <button onclick="confirmDeletePackage('${pkg.id}')" class="p-1.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white transition shadow-sm" title="Hapus Paket">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
               </button>
@@ -222,6 +222,27 @@
       renderCurrentView();
     }
 
+    function renderBuiltinCatalog() {
+      const entries = getBuiltinPackageCatalog().filter(item => item.examType === AppState.packagesTab);
+      if (!entries.length) return '';
+      let html = '<section class="space-y-2"><h3 class="text-sm font-bold text-slate-900">Katalog Paket Bawaan</h3><p class="text-[11px] text-slate-500">Unduh untuk digunakan, termasuk saat offline.</p><div class="space-y-2">';
+      entries.forEach(item => {
+        const downloaded = AppState.packages.some(pkg => pkg.id === item.id);
+        const action = downloaded ? "confirmDeletePackage('" + item.id + "')" : "downloadBuiltinPackage('" + item.id + "')";
+        html += '<article class="border border-slate-200 bg-white/95 p-3 flex items-start justify-between gap-3"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><h4 class="text-xs sm:text-sm font-bold text-slate-900">' + escapeHtml(item.title) + '</h4><span class="text-[10px] font-bold ' + (downloaded ? 'text-emerald-700' : 'text-slate-600') + '">' + (downloaded ? 'Tersimpan' : 'Belum diunduh') + '</span></div><p class="mt-1 text-[11px] text-slate-500">' + (Number(item.questionCount) || 0) + ' soal · ' + formatDurationHours(item.durationMinutes || 100) + '</p><p class="mt-1 text-[11px] text-slate-600">' + escapeHtml(item.description || '') + '</p></div><button type="button" onclick="' + action + '" class="shrink-0 px-3 py-2 text-[11px] font-bold ' + (downloaded ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-blue-600 text-white') + '">' + (downloaded ? 'Hapus' : 'Unduh') + '</button></article>';
+      });
+      return html + '</div></section>';
+    }
+
+    async function downloadBuiltinPackage(id) {
+      try {
+        if (!navigator.onLine && !AppState.packages.some(pkg => pkg.id === id)) throw new Error('Paket belum tersimpan. Sambungkan internet untuk mengunduhnya.');
+        await loadBuiltinPackageById(id);
+        showToast('Paket berhasil diunduh dan siap digunakan offline.', 'success');
+      } catch (error) { showToast(error.message || 'Paket gagal diunduh.', 'error'); }
+      finally { renderCurrentView(); }
+    }
+
     function renderPackagesView() {
       const activeTab = AppState.packagesTab === 'SKB' ? 'SKB' : 'SKD';
       const isSkb = activeTab === 'SKB';
@@ -251,6 +272,8 @@
               + Unggah Soal Baru
             </button>
           </div>
+
+          ${renderBuiltinCatalog()}
 
           <!-- Kolom Pencarian Paket Soal -->
           <div class="relative">
@@ -523,7 +546,7 @@
 
     function confirmDeletePackage(pkgId) {
       const pkg = AppState.packages.find(p => p.id === pkgId);
-      if (!pkg || pkg.isDefault) return;
+      if (!pkg) return;
 
       openModal(
         'Hapus Paket Soal?',
@@ -534,9 +557,11 @@
             label: 'Ya, Hapus',
             className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
             onClick: async () => {
+              if (AppState.exam.active && AppState.exam.packageId === pkgId) { showToast('Paket sedang digunakan dalam ujian aktif.', 'warning'); return; }
               AppState.packages = AppState.packages.filter(p => p.id !== pkgId);
               await savePackagesToStorage();
-              showToast('Paket soal berhasil dihapus.', 'success');
+              await removeBuiltinPackagePayload(pkgId);
+              showToast('Paket soal dihapus dari perangkat. Riwayat skor tetap aman.', 'success');
               renderCurrentView();
             }
           }
