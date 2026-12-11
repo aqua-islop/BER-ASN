@@ -109,7 +109,7 @@
   const observeDashboard = () => {
     const root = document.getElementById('app-content');
     if (!root || !window.MutationObserver) return;
-    new MutationObserver(() => updateCard()).observe(root, { childList: true, subtree: true });
+    new MutationObserver(() => updateCard()).observe(root, { childList: true, subtree: false });
   };
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', async () => {
