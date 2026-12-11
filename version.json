@@ -1,9 +1,8 @@
 {
-  "version": "2026.12.11.2",
+  "version": "2026.12.11.3",
   "changes": [
-    "Notifikasi pembaruan kini menampilkan ringkasan perubahan versi terbaru.",
-    "Tombol Detail membuka daftar lengkap perubahan dengan tombol Keluar untuk menutup jendela.",
-    "Jika pop-up ditutup, pemberitahuan pembaruan tetap tersedia sebagai kartu di bawah dashboard.",
-    "Tombol Perbarui menyiapkan aset aplikasi terbaru sebelum memuat ulang aplikasi."
+    "Memperbaiki pemberitahuan pembaruan agar tetap tersimpan setelah pop-up ditutup.",
+    "Kartu pembaruan tetap muncul di bawah dashboard sampai pengguna menekan Perbarui.",
+    "Status pembaruan kini dipisahkan dari versi aplikasi yang sedang aktif agar tidak hilang setelah aplikasi dibuka ulang."
   ]
 }
