@@ -109,12 +109,13 @@ body.glass-borders-on #app-content .bg-slate-50 {
 /* ===== Sidebar PC & tablet: panel penuh / mini rail ===== */
 :root{--sidebar-expanded-w:17rem;--sidebar-mini-w:4.25rem}
 #desktop-sidebar{width:var(--sidebar-expanded-w);transform:translateX(0);transition:width .24s ease,background-color .25s ease;overflow-x:hidden}
-#main-wrapper{padding-left:var(--sidebar-expanded-w);transition:padding-left .24s ease}
+#main-wrapper{transition:padding-left .24s ease}
+@media(min-width:768px){#main-wrapper{padding-left:var(--sidebar-expanded-w)}}
 #desktop-sidebar .sidebar-logo{width:3rem;height:3rem}
 #desktop-sidebar .sidebar-brand-text,#desktop-sidebar .sidebar-label,#desktop-sidebar .sidebar-count{opacity:1;transition:opacity .12s ease}
 #desktop-sidebar .sidebar-nav-btn{min-height:2.75rem;white-space:nowrap}
 body.sidebar-collapsed #desktop-sidebar{width:var(--sidebar-mini-w)}
-body.sidebar-collapsed #main-wrapper{padding-left:var(--sidebar-mini-w)}
+@media(min-width:768px){body.sidebar-collapsed #main-wrapper{padding-left:var(--sidebar-mini-w)}}
 body.sidebar-collapsed #desktop-sidebar .sidebar-header{justify-content:center;flex-wrap:wrap;gap:.25rem;padding:.65rem .35rem}
 body.sidebar-collapsed #desktop-sidebar .sidebar-logo{width:2.35rem;height:2.35rem}
 body.sidebar-collapsed #desktop-sidebar .sidebar-brand-text,body.sidebar-collapsed #desktop-sidebar .sidebar-label,body.sidebar-collapsed #desktop-sidebar .sidebar-count{display:none}
