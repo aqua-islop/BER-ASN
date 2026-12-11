@@ -61,11 +61,30 @@
     modal.querySelector('#berasn-detail-close').addEventListener('click', close);
     modal.querySelector('#berasn-detail-done').addEventListener('click', close);
   }
+  async function readWorkerVersion(worker) {
+    if (!worker) return null;
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => resolve(null), 1500);
+      channel.port1.onmessage = event => {
+        clearTimeout(timeout);
+        resolve(event.data?.version ? String(event.data.version) : null);
+      };
+      try { worker.postMessage({ type: 'BERASN_GET_VERSION' }, [channel.port2]); }
+      catch (_) { clearTimeout(timeout); resolve(null); }
+    });
+  }
+
   async function waitForUpdatedWorker() {
     if (!registration) throw new Error('Registrasi service worker belum tersedia.');
     await registration.update();
-    const waitUntil = Date.now() + 25000;
+    const waitUntil = Date.now() + 30000;
     while (Date.now() < waitUntil) {
+      const active = registration.active;
+      if (active && active.state === 'activated') {
+        const workerVersion = await readWorkerVersion(active);
+        if (workerVersion === String(latestInfo.version)) return active;
+      }
       const installing = registration.installing;
       if (installing) {
         await new Promise(resolve => {
@@ -78,11 +97,11 @@
           };
           installing.addEventListener('statechange', done);
         });
+      } else {
+        await new Promise(resolve => setTimeout(resolve, 250));
       }
-      if (registration.active && registration.active.state === 'activated' && !registration.installing) return registration.active;
-      await new Promise(resolve => setTimeout(resolve, 150));
     }
-    throw new Error('Service worker belum siap. Coba lagi beberapa saat.');
+    throw new Error('Service worker versi ' + latestInfo.version + ' belum aktif. Periksa koneksi lalu coba lagi.');
   }
 
   async function applyUpdate() {
