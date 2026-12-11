@@ -23,8 +23,11 @@ async function loadBuiltinPackagesFromManifest() {
   }
 }
 
-async function cacheBuiltinPackageScript(entry) {
+async function cacheBuiltinPackageScript(entry, force = false) {
   if (!('caches' in window)) return;
+  // Saat script dimuat melalui service worker, request itu sendiri sudah masuk cache.
+  // Paksa fetch hanya untuk mengisi ulang cache setelah payload dihapus dari halaman ini.
+  if (!force && navigator.serviceWorker?.controller) return;
   const url = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
   try {
     // Cache langsung dari halaman agar kompatibel dengan service worker versi lama.
@@ -63,7 +66,7 @@ async function loadBuiltinPackageById(id) {
   const alreadyLoaded = getBuiltinPackages().find(pkg => pkg.id === id);
   if (alreadyLoaded) {
     // Objek masih tersedia di memori; cache tambahan diperbarui jika koneksi memungkinkan.
-    await cacheBuiltinPackageScript(entry);
+    await cacheBuiltinPackageScript(entry, true);
     AppState.packages.push(alreadyLoaded);
     await savePackagesToStorage();
     return alreadyLoaded;
