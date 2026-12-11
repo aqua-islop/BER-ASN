@@ -1,5 +1,5 @@
 /* BER-ASN PWA Service Worker */
-const APP_VERSION = '2026.12.11.11';
+const APP_VERSION = '2026.12.12.1';
 const CACHE_NAME = `berasn-app-${APP_VERSION}`;
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
