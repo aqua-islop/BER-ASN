@@ -112,6 +112,10 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'BERASN_GET_VERSION') {
+    event.ports?.[0]?.postMessage({ ok: true, version: APP_VERSION });
+    return;
+  }
   if (event.data?.type === 'BERASN_CACHE_PACKAGE') {
     const port = event.ports?.[0];
     event.waitUntil((async () => {
