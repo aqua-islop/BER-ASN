@@ -5083,9 +5083,8 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
         AppState.exam.currentIndex = idx;
         renderExamQuestion();
         renderExamNumberGrid();
-        const panel = document.getElementById('question-grid-panel');
-        if (panel && window.innerWidth < 1024) {
-          panel.classList.add('hidden');
+        if (window.innerWidth < 1024) {
+          setQuestionDrawerOpen(false);
         }
       }
     }
@@ -5097,13 +5096,18 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
       }
     }
 
+    function setQuestionDrawerOpen(open) {
+      const panel = document.getElementById('question-grid-panel');
+      if (!panel) return;
+      const shouldOpen = Boolean(open);
+      panel.classList.toggle('hidden', !shouldOpen);
+      panel.classList.toggle('flex', shouldOpen);
+    }
+
     function toggleQuestionDrawer() {
       const panel = document.getElementById('question-grid-panel');
-      if (panel) {
-        const isHidden = panel.classList.contains('hidden');
-        panel.classList.toggle('hidden', !isHidden);
-        panel.classList.toggle('flex', isHidden);
-      }
+      if (!panel) return;
+      setQuestionDrawerOpen(panel.classList.contains('hidden'));
     }
 
     function renderExamNumberGrid() {
