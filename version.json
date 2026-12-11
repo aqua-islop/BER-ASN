@@ -1,6 +1,7 @@
 {
-  "version": "2026.12.11.9",
+  "version": "2026.12.11.10",
   "changes": [
+    "Menggunakan satuan CSS 100lvh agar tinggi layar stabil dan tidak berubah mengikuti kemunculan bilah browser mobile.",
     "Wallpaper dibuat tetap stabil saat halaman di-scroll, termasuk di browser mobile.",
     "Tampilan aplikasi menyesuaikan tinggi viewport perangkat agar mengisi layar secara responsif.",
     "Mode tampilan PWA diubah ke fullscreen agar aplikasi terpasang tampil tanpa antarmuka browser.",
