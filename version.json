@@ -1,6 +1,7 @@
 {
-  "version": "2026.12.12.7",
+  "version": "2026.12.12.8",
   "changes": [
+    "Memperbaiki file mesin ujian yang benar-benar dimuat aplikasi: tombol Daftar Nomor membuka panel, tombol X menutup secara langsung, panel tertutup saat masuk ujian dan otomatis menutup setelah memilih nomor atau kategori.",
     "Mengembalikan alur navigasi nomor: panel tertutup saat masuk ujian, tombol Daftar Nomor untuk membuka, tombol X untuk menutup, dan panel otomatis menutup setelah memilih nomor atau kategori. Memperbaiki konflik CSS yang sebelumnya memaksa panel selalu tampil di HP dan tablet portrait.",
     "Panel daftar nomor tidak lagi menutup otomatis setelah memilih nomor atau kategori. Panel hanya dibuka atau ditutup melalui tombol Daftar Nomor dan tombol tutup.",
     "Perombakan aturan layout drawer nomor untuk HP dan tablet portrait: panel memakai batas atas-bawah viewport tanpa tinggi tetap, sedangkan daftar nomor mengisi sisa ruang dan tetap dapat di-scroll. Auto-hide setelah pemilihan tetap aktif.",
