@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#102B55" />
   <meta name="application-name" content="BER-ASN" />
-  <meta name="app-version" content="2026.12.11.5" />
+  <meta name="app-version" content="2026.12.11.6" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
@@ -27,54 +27,19 @@
 </head>
 <body class="min-h-[100dvh] flex flex-col md:flex-row overflow-x-hidden pb-20 md:pb-0">
 
-  <!-- ==================== SIDEBAR DESKTOP ==================== -->
+  <!-- ==================== SIDEBAR DESKTOP / TABLET ==================== -->
   <aside id="desktop-sidebar" class="hidden md:flex md:flex-col md:fixed md:inset-y-0 md:left-0 bg-slate-900 text-white z-40 shadow-xl" aria-label="Menu utama">
-    <div class="p-4 flex items-center gap-3">
-      <img src="./icons/icon-192.png" alt="Logo BER-ASN" class="w-14 h-14 shrink-0 object-contain" />
-      <div class="min-w-0 flex-1">
-        <div class="font-bold text-base leading-tight">BER-ASN</div>
-        <div class="text-[11px] text-slate-400 leading-tight mt-0.5">Simulasi SKD &amp; SKB</div>
-      </div>
-      <button id="sidebar-close-btn" type="button" onclick="setSidebarOpen(false)" class="p-2 text-slate-300 hover:bg-slate-800 hover:text-white transition shrink-0" title="Sembunyikan menu" aria-label="Sembunyikan menu">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg>
-      </button>
+    <div class="sidebar-header flex items-center gap-3 p-3">
+      <img src="./icons/icon-192.png" alt="Logo BER-ASN" class="sidebar-logo shrink-0 object-contain" />
+      <div class="sidebar-brand-text min-w-0 flex-1"><div class="font-bold text-base leading-tight">BER-ASN</div><div class="text-[11px] text-slate-400 leading-tight mt-0.5">Simulasi SKD &amp; SKB</div></div>
+      <button id="sidebar-close-btn" type="button" onclick="setSidebarOpen(!isSidebarOpen())" class="sidebar-toggle p-2 text-slate-300 hover:bg-slate-800 hover:text-white transition shrink-0" title="Perkecil menu" aria-label="Perkecil menu"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/></svg></button>
       <h1 class="sr-only">SIMULASI SKD &amp; SKB CPNS</h1>
     </div>
-
-    <nav class="flex-1 px-4 py-4 space-y-2">
-      <button onclick="navigateTo('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-        Beranda Dashboard
-      </button>
-
-      <button onclick="navigateTo('packages')" data-nav="packages" class="nav-btn w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-        <span class="flex items-center gap-3">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-          Bank Soal
-        </span>
-        <span id="sidebar-pkg-count" class="bg-blue-600 text-white text-xs font-bold px-2 py-0.5">1</span>
-      </button>
-
-      <button onclick="navigateTo('upload')" data-nav="upload" class="nav-btn w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-        Unggah Soal Baru
-      </button>
-
-      <button onclick="navigateTo('scores')" data-nav="scores" class="nav-btn w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition">
-        <span class="flex items-center gap-3">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          Pencatatan &amp; Skor
-        </span>
-        <span id="sidebar-score-count" class="bg-emerald-600 text-white text-xs font-bold px-2 py-0.5">0</span>
-      </button>
-    </nav>
+    <nav class="sidebar-nav flex-1 px-3 py-4 space-y-2"><button onclick="navigateTo('dashboard')" data-nav="dashboard" title="Beranda Dashboard" aria-label="Beranda Dashboard" class="nav-btn sidebar-nav-btn w-full flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span class="sidebar-label">Beranda Dashboard</span></button>
+      <button onclick="navigateTo('packages')" data-nav="packages" title="Bank Soal" aria-label="Bank Soal" class="nav-btn sidebar-nav-btn w-full flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg><span class="sidebar-label">Bank Soal</span><span id="sidebar-pkg-count" class="sidebar-count bg-blue-600 text-white text-xs font-bold px-2 py-0.5">1</span></button>
+      <button onclick="navigateTo('upload')" data-nav="upload" title="Unggah Soal Baru" aria-label="Unggah Soal Baru" class="nav-btn sidebar-nav-btn w-full flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg><span class="sidebar-label">Unggah Soal Baru</span></button>
+      <button onclick="navigateTo('scores')" data-nav="scores" title="Pencatatan & Skor" aria-label="Pencatatan & Skor" class="nav-btn sidebar-nav-btn w-full flex items-center gap-3 px-3 py-3 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition"><svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg><span class="sidebar-label">Pencatatan &amp; Skor</span><span id="sidebar-score-count" class="sidebar-count bg-emerald-600 text-white text-xs font-bold px-2 py-0.5">0</span></button></nav>
   </aside>
-
-  <!-- Scrim (hanya saat sidebar menimpa konten di tablet portrait) & handle buka sidebar -->
-  <div id="sidebar-scrim" class="hidden fixed inset-0 bg-slate-900/40 z-30" onclick="setSidebarOpen(false)"></div>
-  <button id="sidebar-open-btn" type="button" onclick="setSidebarOpen(true)" class="hidden fixed left-0 top-1/2 -translate-y-1/2 z-30 w-7 h-16 items-center justify-center bg-slate-900 text-white shadow-lg hover:bg-slate-800 transition" title="Tampilkan menu" aria-label="Tampilkan menu">
-    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
-  </button>
 
   <!-- ==================== MOBILE TOP HEADER ==================== -->
   <header id="mobile-header" class="sr-only"><h1>SIMULASI SKD &amp; SKB CPNS</h1></header>
