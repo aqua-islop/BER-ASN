@@ -130,11 +130,33 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
 
 
 /* ===== Wallpaper stabil dan tinggi layar responsif ===== */
-#custom-theme-bg-main,
+#custom-theme-bg-main {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100lvh;
+  background-position: center top;
+  transform: translateZ(0);
+}
 #custom-theme-bg-exam {
   position: fixed;
   inset: 0;
   background-position: center top;
+}
+
+/* Area navigasi nomor: tinggi panel dibatasi viewport, grid menjadi satu-satunya area scroll. */
+#question-grid-panel {
+  min-height: 0;
+}
+#exam-number-grid {
+  flex: 1 1 0%;
+  min-height: 0;
+  height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 #main-wrapper {
   min-height: 100vh;
