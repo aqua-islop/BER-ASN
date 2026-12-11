@@ -202,9 +202,15 @@
         const version = String(info.version);
         const appliedVersion = localStorage.getItem(APPLIED_UPDATE_KEY);
         const pendingVersion = localStorage.getItem(PENDING_UPDATE_KEY);
+        // Versi lama pernah menampilkan pop-up tetapi belum memiliki penanda
+        // "sudah diterapkan". Gunakan jejak pop-up lama untuk memulihkan notice
+        // jika service worker telanjur memuat shell versi terbaru.
+        const legacyNoticeExists = Object.keys(localStorage).some(key =>
+          key.startsWith('beras_update_popup_')
+        );
         if (appliedVersion === version) {
           localStorage.removeItem(PENDING_UPDATE_KEY);
-        } else if (version !== APP_VERSION || pendingVersion === version) {
+        } else if (version !== APP_VERSION || pendingVersion === version || legacyNoticeExists) {
           localStorage.setItem(PENDING_UPDATE_KEY, version);
         }
       } catch (_) {}
