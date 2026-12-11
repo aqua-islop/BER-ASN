@@ -14,7 +14,8 @@
   }
   function updateCard() {
     const root = document.getElementById('app-content');
-    if (!root || !updateAvailable() || typeof AppState === 'undefined' || AppState.currentView !== 'dashboard') return;
+    if (!root) return;
+    if (!updateAvailable() || typeof AppState === 'undefined' || AppState.currentView !== 'dashboard') { document.getElementById('berasn-update-card')?.remove(); return; }
     let card = document.getElementById('berasn-update-card');
     if (!card) {
       card = document.createElement('section');
@@ -85,8 +86,8 @@
   function maybeShowFirstPopup() {
     const key = 'beras_update_popup_' + String(latestInfo.version);
     try {
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
     } catch (_) {}
     const changes = Array.isArray(latestInfo.changes) ? latestInfo.changes : [];
     const popup = document.createElement('div');
