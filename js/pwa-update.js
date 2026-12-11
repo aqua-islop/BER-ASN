@@ -206,9 +206,14 @@
         // "sudah diterapkan". Gunakan jejak pop-up lama untuk memulihkan notice
         // jika service worker telanjur memuat shell versi terbaru.
         const popupSeenForVersion = localStorage.getItem('beras_update_popup_' + version) === '1';
+        const previousUpdateEvidence = Boolean(pendingVersion || appliedVersion || Object.keys(localStorage).some(key =>
+          key.startsWith('beras_update_popup_')
+        ));
         if (appliedVersion === version) {
           localStorage.removeItem(PENDING_UPDATE_KEY);
-        } else if (version !== APP_VERSION || pendingVersion === version || popupSeenForVersion) {
+        } else if (version !== APP_VERSION || pendingVersion === version || popupSeenForVersion || previousUpdateEvidence) {
+          // Service worker bisa mengaktifkan shell baru otomatis sebelum pengguna
+          // menekan Perbarui. Jejak versi sebelumnya memulihkan kartu dashboard.
           localStorage.setItem(PENDING_UPDATE_KEY, version);
         }
       } catch (_) {}
