@@ -61,6 +61,20 @@
     modal.querySelector('#berasn-detail-close').addEventListener('click', close);
     modal.querySelector('#berasn-detail-done').addEventListener('click', close);
   }
+  async function readWorkerVersion(worker) {
+    if (!worker) return null;
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => resolve(null), 1500);
+      channel.port1.onmessage = event => {
+        clearTimeout(timeout);
+        resolve(event.data?.version ? String(event.data.version) : null);
+      };
+      try { worker.postMessage({ type: 'BERASN_GET_VERSION' }, [channel.port2]); }
+      catch (_) { clearTimeout(timeout); resolve(null); }
+    });
+  }
+
   async function waitForUpdatedWorker() {
     if (!registration) throw new Error('Registrasi service worker belum tersedia.');
     await registration.update();
@@ -68,24 +82,25 @@
     while (Date.now() < deadline) {
       const installing = registration.installing;
       if (installing) {
-        await new Promise((resolve, reject) => {
-          const timeout = setTimeout(() => reject(new Error('Waktu aktivasi pembaruan habis.')), 30000);
+        await new Promise(resolve => {
+          if (installing.state === 'activated' || installing.state === 'redundant') return resolve();
           const check = () => {
             if (installing.state === 'activated' || installing.state === 'redundant') {
-              clearTimeout(timeout);
               installing.removeEventListener('statechange', check);
               resolve();
             }
           };
-          check();
           installing.addEventListener('statechange', check);
         });
       }
       const active = registration.active;
-      if (active && active.state === 'activated') return active;
+      if (active && active.state === 'activated') {
+        const version = await readWorkerVersion(active);
+        if (version === String(latestInfo.version)) return active;
+      }
       await new Promise(resolve => setTimeout(resolve, 250));
     }
-    throw new Error('Service worker versi terbaru belum aktif. Periksa koneksi lalu coba lagi.');
+    throw new Error('Service worker versi ' + latestInfo.version + ' belum aktif. Periksa koneksi lalu coba lagi.');
   }
 
   async function applyUpdate() {
