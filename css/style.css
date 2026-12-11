@@ -145,23 +145,36 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
   background-position: center top;
 }
 
-/* Panel navigasi nomor: panel memenuhi viewport dan grid mengambil sisa ruang untuk scroll. */
-#question-grid-panel {
-  min-height: 0;
-  max-height: 100dvh;
-  overflow: hidden;
-}
-#question-grid-panel > :not(#exam-number-grid) {
-  flex-shrink: 0;
-}
-#exam-number-grid {
-  flex: 1 1 0%;
-  min-height: 0;
-  height: auto;
-  overflow-y: scroll;
-  overscroll-behavior-y: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
+/* Drawer nomor pada HP dan tablet portrait */
+@media (max-width: 1023px) {
+  #question-grid-panel {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    min-height: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #question-grid-panel > .p-4,
+  #question-grid-panel > #exam-category-shortcuts,
+  #question-grid-panel > .px-4.py-2 {
+    flex: 0 0 auto;
+  }
+  #exam-number-grid {
+    display: grid;
+    flex: 1 1 0;
+    min-height: 0;
+    height: 1px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
 }
 #main-wrapper {
   min-height: 100vh;
