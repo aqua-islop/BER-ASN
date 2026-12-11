@@ -4957,6 +4957,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
     }
 
     function openExamOverlayUI() {
+      setQuestionDrawerOpen(false);
       const overlay = document.getElementById('exam-overlay');
       const titleEl = document.getElementById('exam-title');
       const subEl = document.getElementById('exam-subtitle');
@@ -5083,6 +5084,7 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
         AppState.exam.currentIndex = idx;
         renderExamQuestion();
         renderExamNumberGrid();
+        setQuestionDrawerOpen(false);
       }
     }
 
