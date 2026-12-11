@@ -61,8 +61,7 @@ async function loadBuiltinPackageById(id) {
   // Restore a payload already evaluated in this page, while refilling Cache Storage.
   const alreadyLoaded = getBuiltinPackages().find(pkg => pkg.id === id);
   if (alreadyLoaded) {
-    const response = await fetch(new URL(entry.file, PACKAGE_MANIFEST_URL).href, { cache: 'no-store' });
-    if (!response.ok) throw new Error('Gagal mengunduh ulang data paket.');
+    // Objek masih tersedia di memori; cache tambahan diperbarui jika koneksi memungkinkan.
     await cacheBuiltinPackageScript(entry);
     AppState.packages.push(alreadyLoaded);
     await savePackagesToStorage();
