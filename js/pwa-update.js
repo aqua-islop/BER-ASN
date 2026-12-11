@@ -61,27 +61,59 @@
     modal.querySelector('#berasn-detail-close').addEventListener('click', close);
     modal.querySelector('#berasn-detail-done').addEventListener('click', close);
   }
+  async function waitForUpdatedWorker(oldWorker) {
+    if (!registration) throw new Error('Registrasi service worker belum tersedia.');
+    const waitUntil = Date.now() + 25000;
+    await registration.update();
+    while (Date.now() < waitUntil) {
+      const installing = registration.installing;
+      if (installing) {
+        await new Promise(resolve => {
+          if (installing.state === 'activated' || installing.state === 'redundant') return resolve();
+          const done = () => {
+            if (installing.state === 'activated' || installing.state === 'redundant') {
+              installing.removeEventListener('statechange', done);
+              resolve();
+            }
+          };
+          installing.addEventListener('statechange', done);
+        });
+      }
+      if (registration.active && registration.active !== oldWorker && registration.active.state === 'activated') return registration.active;
+      if (!registration.installing && !registration.waiting && registration.active === oldWorker) break;
+      await new Promise(resolve => setTimeout(resolve, 150));
+    }
+    if (registration.active && registration.active !== oldWorker && registration.active.state === 'activated') return registration.active;
+    throw new Error('Service worker versi baru belum siap. Coba lagi beberapa saat.');
+  }
+
   async function applyUpdate() {
     if (applying || !updateAvailable()) return;
     if (examIsRunning()) { alert('Selesaikan atau jeda ujian terlebih dahulu sebelum memperbarui aplikasi.'); return; }
-    const worker = registration?.active || navigator.serviceWorker?.controller;
-    if (!worker) { alert('Koneksi aplikasi belum siap. Buka aplikasi saat online lalu coba lagi.'); return; }
     applying = true;
-    const buttons = ['berasn-card-update'];
-    buttons.forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = true; el.textContent = 'Mengunduh...'; } });
-    const channel = new MessageChannel();
-    channel.port1.onmessage = event => {
-      if (event.data?.ok) {
-        const card = document.getElementById('berasn-update-card');
-        if (card) card.innerHTML = '<p class="text-sm font-semibold text-slate-700">Pembaruan berhasil disiapkan. Memuat ulang aplikasi…</p>';
-        window.location.reload();
-      } else {
-        applying = false;
-        alert('Pembaruan belum berhasil diunduh. Periksa koneksi internet lalu coba lagi.');
-        updateCard();
-      }
-    };
-    worker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: String(latestInfo.version) }, [channel.port2]);
+    const buttons = ['berasn-card-update', 'berasn-popup-update'];
+    buttons.forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = true; el.textContent = 'Menyiapkan...'; } });
+    try {
+      const oldWorker = registration?.active || null;
+      const worker = await waitForUpdatedWorker(oldWorker);
+      await new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timeout = setTimeout(() => reject(new Error('Waktu unduhan habis.')), 45000);
+        channel.port1.onmessage = event => {
+          clearTimeout(timeout);
+          if (event.data?.ok) resolve();
+          else reject(new Error(event.data?.message || 'Pembaruan gagal disiapkan.'));
+        };
+        worker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: String(latestInfo.version) }, [channel.port2]);
+      });
+      const card = document.getElementById('berasn-update-card');
+      if (card) card.innerHTML = '<p class="text-sm font-semibold text-slate-700">Pembaruan berhasil disiapkan. Memuat ulang aplikasi…</p>';
+      window.location.reload();
+    } catch (error) {
+      applying = false;
+      alert(error.message || 'Pembaruan belum berhasil. Periksa koneksi internet lalu coba lagi.');
+      updateCard();
+    }
   }
   function maybeShowFirstPopup() {
     const key = 'beras_update_popup_' + String(latestInfo.version);
