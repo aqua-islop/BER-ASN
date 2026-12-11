@@ -37,6 +37,16 @@ async function loadBuiltinPackageById(id) {
   if (existing) return existing;
   if (builtinPackageLoads.has(id)) return builtinPackageLoads.get(id);
 
+  // Restore a payload already evaluated in this page, while refilling Cache Storage.
+  const alreadyLoaded = getBuiltinPackages().find(pkg => pkg.id === id);
+  if (alreadyLoaded) {
+    const response = await fetch(new URL(entry.file, PACKAGE_MANIFEST_URL).href, { cache: 'no-store' });
+    if (!response.ok) throw new Error('Gagal mengunduh ulang data paket.');
+    AppState.packages.push(alreadyLoaded);
+    await savePackagesToStorage();
+    return alreadyLoaded;
+  }
+
   const task = new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
