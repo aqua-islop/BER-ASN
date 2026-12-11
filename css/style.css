@@ -117,7 +117,7 @@ body.glass-borders-on #app-content .bg-slate-50 {
 body.sidebar-collapsed #desktop-sidebar{width:var(--sidebar-mini-w)}
 @media(min-width:768px){body.sidebar-collapsed #main-wrapper{padding-left:var(--sidebar-mini-w)}}
 body.sidebar-collapsed #desktop-sidebar .sidebar-header{justify-content:center;flex-wrap:wrap;gap:.25rem;padding:.65rem .35rem}
-body.sidebar-collapsed #desktop-sidebar .sidebar-logo{width:2.35rem;height:2.35rem}
+body.sidebar-collapsed #desktop-sidebar .sidebar-logo{display:none}
 body.sidebar-collapsed #desktop-sidebar .sidebar-brand-text,body.sidebar-collapsed #desktop-sidebar .sidebar-label,body.sidebar-collapsed #desktop-sidebar .sidebar-count{display:none}
 body.sidebar-collapsed #desktop-sidebar .sidebar-toggle{padding:.45rem}
 body.sidebar-collapsed #desktop-sidebar .sidebar-nav{padding-left:.45rem;padding-right:.45rem}
