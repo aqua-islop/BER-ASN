@@ -61,10 +61,10 @@
     modal.querySelector('#berasn-detail-close').addEventListener('click', close);
     modal.querySelector('#berasn-detail-done').addEventListener('click', close);
   }
-  async function waitForUpdatedWorker(oldWorker) {
+  async function waitForUpdatedWorker() {
     if (!registration) throw new Error('Registrasi service worker belum tersedia.');
-    const waitUntil = Date.now() + 25000;
     await registration.update();
+    const waitUntil = Date.now() + 25000;
     while (Date.now() < waitUntil) {
       const installing = registration.installing;
       if (installing) {
@@ -79,12 +79,10 @@
           installing.addEventListener('statechange', done);
         });
       }
-      if (registration.active && registration.active !== oldWorker && registration.active.state === 'activated') return registration.active;
-      if (!registration.installing && !registration.waiting && registration.active === oldWorker) break;
+      if (registration.active && registration.active.state === 'activated' && !registration.installing) return registration.active;
       await new Promise(resolve => setTimeout(resolve, 150));
     }
-    if (registration.active && registration.active !== oldWorker && registration.active.state === 'activated') return registration.active;
-    throw new Error('Service worker versi baru belum siap. Coba lagi beberapa saat.');
+    throw new Error('Service worker belum siap. Coba lagi beberapa saat.');
   }
 
   async function applyUpdate() {
@@ -94,8 +92,7 @@
     const buttons = ['berasn-card-update', 'berasn-popup-update'];
     buttons.forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = true; el.textContent = 'Menyiapkan...'; } });
     try {
-      const oldWorker = registration?.active || null;
-      const worker = await waitForUpdatedWorker(oldWorker);
+      const worker = await waitForUpdatedWorker();
       await new Promise((resolve, reject) => {
         const channel = new MessageChannel();
         const timeout = setTimeout(() => reject(new Error('Waktu unduhan habis.')), 45000);
