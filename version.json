@@ -1,8 +1,9 @@
 {
-  "version": "2026.12.11.5",
+  "version": "2026.12.11.6",
   "changes": [
-    "Memperbaiki pemulihan pemberitahuan pembaruan yang sebelumnya sudah pernah muncul tetapi belum dikonfirmasi.",
-    "Kartu pembaruan tetap ditampilkan meskipun service worker lebih dahulu memuat versi aplikasi terbaru.",
-    "Mempertahankan pembaruan otomatis aplikasi dan pembaruan bank soal tanpa mengubah data lokal."
+    "Sidebar PC dan tablet portrait/landscape kini konsisten, dengan mode penuh dan mini bar ikon di sisi kiri.",
+    "Memilih menu tidak lagi otomatis menutup sidebar; tombol di header sidebar mengubah mode mini dan penuh.",
+    "Popup pembaruan hanya muncul sekali per versi; setelah ditutup, kartu pembaruan tetap tersedia di beranda.",
+    "Memperbaiki lapisan popup agar tampil di depan antarmuka aplikasi."
   ]
 }
