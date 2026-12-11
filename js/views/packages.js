@@ -168,7 +168,7 @@
       const otherTab = activeTab === 'SKD' ? 'SKB' : 'SKD';
       let indexedPackages = AppState.packages
         .map((pkg, originalIdx) => ({ pkg, originalIdx, score: 0 }))
-        .filter(({ pkg }) => getPackageExamType(pkg) === activeTab);
+        .filter(({ pkg }) => !isBuiltinPackageId(pkg.id) && getPackageExamType(pkg) === activeTab);
       let otherTabHits = 0;
       if (qTokens.length) {
         const scored = indexedPackages
@@ -199,7 +199,7 @@
         return `
           <div class="bg-white/95 border border-dashed border-slate-300 p-5 text-center space-y-2">
             <p class="text-xs sm:text-sm font-semibold text-slate-600">
-              ${query ? `Tidak ada paket ${activeTab} yang cocok dengan "${escapeHtml(AppState.packageSearchQuery)}".` : `Belum ada paket soal ${activeTab} tersimpan.`}
+              ${query ? `Tidak ada paket unggahan ${activeTab} yang cocok dengan "${escapeHtml(AppState.packageSearchQuery)}".` : `Belum ada paket unggahan ${activeTab}.`}
             </p>
             ${otherTabHint}
             <button onclick="AppState.uploadExamType='${activeTab}'; navigateTo('upload')" class="inline-flex items-center gap-1.5 px-4 py-2 ${activeTab === 'SKB' ? 'bg-teal-600 hover:bg-teal-700' : 'bg-blue-600 hover:bg-blue-700'} text-white font-bold text-xs transition">
@@ -246,8 +246,8 @@
     function renderPackagesView() {
       const activeTab = AppState.packagesTab === 'SKB' ? 'SKB' : 'SKD';
       const isSkb = activeTab === 'SKB';
-      const skdCount = AppState.packages.filter(p => getPackageExamType(p) === 'SKD').length;
-      const skbCount = AppState.packages.filter(p => getPackageExamType(p) === 'SKB').length;
+      const skdCount = getBuiltinPackageCatalog().filter(p => p.examType === 'SKD').length + AppState.packages.filter(p => !isBuiltinPackageId(p.id) && getPackageExamType(p) === 'SKD').length;
+      const skbCount = getBuiltinPackageCatalog().filter(p => p.examType === 'SKB').length + AppState.packages.filter(p => !isBuiltinPackageId(p.id) && getPackageExamType(p) === 'SKB').length;
 
       const sortArrow = (field) => {
         if (AppState.packagesSortBy !== field) return '';
