@@ -5083,9 +5083,6 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
         AppState.exam.currentIndex = idx;
         renderExamQuestion();
         renderExamNumberGrid();
-        if (window.innerWidth < 1024) {
-          setQuestionDrawerOpen(false);
-        }
       }
     }
 
