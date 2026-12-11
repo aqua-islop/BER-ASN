@@ -457,7 +457,7 @@
 
               <div class="text-slate-800 font-medium leading-relaxed">${renderRichQuestionText(activeQ)}</div>
 
-              ${(activeQ.figural && pkg.id === DEFAULT_PACKAGE.id) ? `
+              ${(activeQ.figural && pkg.id === 'pkg-skd-default-2026') ? `
                 <div class="pt-1 overflow-x-auto">${renderFiguralSVG(activeQ.num)}</div>
               ` : ''}
 
@@ -557,7 +557,7 @@
             label: 'Ya, Hapus',
             className: 'px-4 py-2 text-xs sm:text-sm font-bold bg-rose-600 text-white hover:bg-rose-700 transition',
             onClick: async () => {
-              if (AppState.exam.active && AppState.exam.packageId === pkgId) { showToast('Paket sedang digunakan dalam ujian aktif.', 'warning'); return; }
+              if ((AppState.exam.active && AppState.exam.packageId === pkgId) || (AppState.pausedExam && AppState.pausedExam.packageId === pkgId)) { showToast('Paket masih digunakan oleh sesi ujian aktif atau tertunda. Lanjutkan atau hapus sesi tersebut terlebih dahulu.', 'warning'); return; }
               AppState.packages = AppState.packages.filter(p => p.id !== pkgId);
               await savePackagesToStorage();
               await removeBuiltinPackagePayload(pkgId);
