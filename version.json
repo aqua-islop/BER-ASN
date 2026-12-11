@@ -1,6 +1,8 @@
 {
-  "version": "2026.12.12.2",
+  "version": "2026.12.12.3",
   "changes": [
+    "Menstabilkan lapisan wallpaper halaman utama pada viewport layar penuh agar tidak ikut bergeser saat halaman di-scroll; wallpaper ujian tetap menggunakan lapisan terpisah.",
+    "Merapikan status buka/tutup navigasi nomor soal agar class tampilan selalu disetel secara eksplisit, mempertahankan auto-hide setelah nomor atau kategori dipilih, dan membatasi area scroll daftar nomor agar dapat di-swipe setiap kali dibuka.",
     "Memperbaiki status flex panel navigasi soal di HP agar scroll tetap normal setiap kali daftar dibuka; panel tetap otomatis menutup setelah nomor atau kategori dipilih.",
     "Memperbaiki scroll daftar nomor soal saat menu navigasi ujian dibuka di HP, agar seluruh nomor hingga akhir dapat digulir tanpa perlu mengetuk nomor tertentu terlebih dahulu.",
     "Wallpaper kustom kini menjadi lapisan global di belakang seluruh halaman, sehingga tetap terlihat dan diam saat berpindah halaman maupun scroll.",
