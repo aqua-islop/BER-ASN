@@ -127,3 +127,24 @@ body.sidebar-collapsed #desktop-sidebar .sidebar-nav-btn svg{width:1.35rem;heigh
 body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 @media(min-width:768px) and (max-width:1023px){:root{--sidebar-expanded-w:15rem;--sidebar-mini-w:4rem}}
 @media(min-width:768px) and (max-width:1366px) and (orientation:landscape) and (max-height:820px){#app-content{padding-top:1rem;padding-bottom:1rem}}
+
+
+/* ===== Wallpaper stabil dan tinggi layar responsif ===== */
+#custom-theme-bg-main,
+#custom-theme-bg-exam {
+  position: fixed;
+  inset: 0;
+  background-position: center top;
+}
+#main-wrapper {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+#app-content {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+#mobile-bottom-nav {
+  padding-bottom: calc(.375rem + env(safe-area-inset-bottom, 0px));
+}
