@@ -22,6 +22,27 @@ async function loadBuiltinPackagesFromManifest() {
   }
 }
 
+async function cacheBuiltinPackageScript(entry) {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    const registration = await navigator.serviceWorker.ready;
+    if (!registration.active) return;
+    await new Promise((resolve, reject) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = event => {
+        if (event.data && event.data.ok) resolve();
+        else reject(new Error('Cache paket gagal disimpan.'));
+      };
+      registration.active.postMessage({
+        type: 'BERASN_CACHE_PACKAGE',
+        url: new URL(entry.file, PACKAGE_MANIFEST_URL).href
+      }, [channel.port2]);
+    });
+  } catch (error) {
+    console.warn('BER-ASN: paket tersimpan di penyimpanan lokal, cache offline tambahan gagal.', error);
+  }
+}
+
 function getBuiltinPackageCatalog() {
   return BUILTIN_PACKAGE_CATALOG.slice();
 }
@@ -42,6 +63,7 @@ async function loadBuiltinPackageById(id) {
   if (alreadyLoaded) {
     const response = await fetch(new URL(entry.file, PACKAGE_MANIFEST_URL).href, { cache: 'no-store' });
     if (!response.ok) throw new Error('Gagal mengunduh ulang data paket.');
+    await cacheBuiltinPackageScript(entry);
     AppState.packages.push(alreadyLoaded);
     await savePackagesToStorage();
     return alreadyLoaded;
@@ -50,12 +72,13 @@ async function loadBuiltinPackageById(id) {
   const task = new Promise((resolve, reject) => {
     const script = document.createElement('script');
     script.src = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
-    script.onload = () => {
+    script.onload = async () => {
       const pkg = getBuiltinPackages().find(item => item.id === id);
       if (!pkg) {
         reject(new Error('Data paket tidak cocok dengan metadata katalog.'));
         return;
       }
+      await cacheBuiltinPackageScript(entry);
       AppState.packages.push(pkg);
       Promise.resolve(savePackagesToStorage()).then(() => resolve(pkg)).catch(reject);
     };
