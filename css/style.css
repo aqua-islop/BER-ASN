@@ -134,15 +134,18 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
 #custom-theme-bg-exam {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
   background-position: center top;
 }
 #main-wrapper {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
 }
 #app-content {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
   box-sizing: border-box;
 }
 #mobile-bottom-nav {
