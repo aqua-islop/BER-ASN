@@ -1,61 +1,172 @@
 (() => {
   const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
-  const banner = document.getElementById('berasn-update-banner');
-  const updateNow = document.getElementById('berasn-update-now');
-  const updateLater = document.getElementById('berasn-update-later');
-  let latestVersion = null;
+  let latestInfo = null;
   let registration = null;
-  let updateDismissed = false;
+  let applying = false;
+  const esc = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function examIsRunning() {
     const overlay = document.getElementById('exam-overlay');
     return !!overlay && !overlay.classList.contains('hidden');
   }
-  function showUpdate() {
-    if (!updateDismissed && banner && latestVersion && latestVersion !== APP_VERSION) banner.classList.remove('hidden');
+  function updateAvailable() {
+    return latestInfo && String(latestInfo.version) !== APP_VERSION;
   }
-  function hideUpdate() { banner?.classList.add('hidden'); }
+  function updateCard() {
+    const root = document.getElementById('app-content');
+    if (!root) return;
+    if (!updateAvailable() || typeof AppState === 'undefined' || AppState.currentView !== 'dashboard') { document.getElementById('berasn-update-card')?.remove(); return; }
+    let card = document.getElementById('berasn-update-card');
+    if (!card) {
+      card = document.createElement('section');
+      card.id = 'berasn-update-card';
+      card.className = 'mt-3 border border-blue-200 bg-white/95 p-4 shadow-sm';
+      root.appendChild(card);
+    }
+    const changes = Array.isArray(latestInfo.changes) ? latestInfo.changes : [];
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-xs font-bold uppercase tracking-wide text-blue-700">Pembaruan tersedia</div>
+          <h3 class="mt-1 text-sm font-bold text-slate-900">BER-ASN versi ${esc(latestInfo.version)}</h3>
+          <p class="mt-1 text-xs text-slate-600">${esc(changes[0] || 'Penyempurnaan aplikasi dan perbaikan.')}</p>
+        </div>
+        <span class="shrink-0 rounded bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700">Update</span>
+      </div>
+      <div class="mt-3 flex flex-wrap justify-end gap-2">
+        <button id="berasn-card-detail" class="border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Detail</button>
+        <button id="berasn-card-update" class="bg-blue-600 px-3 py-2 text-xs font-bold text-white">Perbarui</button>
+      </div>`;
+    card.querySelector('#berasn-card-detail').addEventListener('click', showDetails);
+    card.querySelector('#berasn-card-update').addEventListener('click', applyUpdate);
+  }
+  function showDetails() {
+    if (!updateAvailable()) return;
+    const changes = Array.isArray(latestInfo.changes) ? latestInfo.changes : [];
+    const modal = document.createElement('div');
+    modal.id = 'berasn-update-detail-modal';
+    modal.className = 'fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/60 p-4';
+    modal.innerHTML = `
+      <section role="dialog" aria-modal="true" aria-labelledby="berasn-update-detail-title" class="max-h-[80vh] w-full max-w-lg overflow-y-auto bg-white p-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+          <div><div class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Catatan versi</div>
+          <h2 id="berasn-update-detail-title" class="mt-1 text-lg font-bold text-slate-900">BER-ASN ${esc(latestInfo.version)}</h2></div>
+          <button type="button" id="berasn-detail-close" aria-label="Tutup detail" class="h-8 w-8 shrink-0 border border-slate-300 text-lg font-bold text-slate-600">×</button>
+        </div>
+        <ul class="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-slate-700">${changes.length ? changes.map(item => `<li>${esc(item)}</li>`).join('') : '<li>Penyempurnaan aplikasi dan perbaikan.</li>'}</ul>
+        <div class="mt-5 flex justify-end"><button type="button" id="berasn-detail-done" class="bg-slate-800 px-4 py-2 text-xs font-bold text-white">Keluar</button></div>
+      </section>`;
+    document.body.appendChild(modal);
+    const close = () => modal.remove();
+    modal.querySelector('#berasn-detail-close').addEventListener('click', close);
+    modal.querySelector('#berasn-detail-done').addEventListener('click', close);
+  }
+  async function waitForUpdatedWorker() {
+    if (!registration) throw new Error('Registrasi service worker belum tersedia.');
+    await registration.update();
+    const deadline = Date.now() + 30000;
+    while (Date.now() < deadline) {
+      const installing = registration.installing;
+      if (installing) {
+        await new Promise((resolve, reject) => {
+          const timeout = setTimeout(() => reject(new Error('Waktu aktivasi pembaruan habis.')), 30000);
+          const check = () => {
+            if (installing.state === 'activated' || installing.state === 'redundant') {
+              clearTimeout(timeout);
+              installing.removeEventListener('statechange', check);
+              resolve();
+            }
+          };
+          check();
+          installing.addEventListener('statechange', check);
+        });
+      }
+      const active = registration.active;
+      if (active && active.state === 'activated') return active;
+      await new Promise(resolve => setTimeout(resolve, 250));
+    }
+    throw new Error('Service worker versi terbaru belum aktif. Periksa koneksi lalu coba lagi.');
+  }
 
+  async function applyUpdate() {
+    if (applying || !updateAvailable()) return;
+    if (examIsRunning()) { alert('Selesaikan atau jeda ujian terlebih dahulu sebelum memperbarui aplikasi.'); return; }
+    applying = true;
+    const buttons = ['berasn-card-update', 'berasn-popup-update'];
+    buttons.forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = true; el.textContent = 'Menyiapkan...'; } });
+    try {
+      const worker = await waitForUpdatedWorker();
+      await new Promise((resolve, reject) => {
+        const channel = new MessageChannel();
+        const timeout = setTimeout(() => reject(new Error('Waktu unduhan habis.')), 45000);
+        channel.port1.onmessage = event => {
+          clearTimeout(timeout);
+          if (event.data?.ok) resolve();
+          else reject(new Error(event.data?.message || 'Pembaruan gagal disiapkan.'));
+        };
+        worker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: String(latestInfo.version) }, [channel.port2]);
+      });
+      const card = document.getElementById('berasn-update-card');
+      if (card) card.innerHTML = '<p class="text-sm font-semibold text-slate-700">Pembaruan berhasil disiapkan. Memuat ulang aplikasi…</p>';
+      window.location.reload();
+    } catch (error) {
+      applying = false;
+      alert(error.message || 'Pembaruan belum berhasil. Periksa koneksi internet lalu coba lagi.');
+      updateCard();
+    }
+  }
+  function maybeShowFirstPopup() {
+    const key = 'beras_update_popup_' + String(latestInfo.version);
+    try {
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, '1');
+    } catch (_) {}
+    const changes = Array.isArray(latestInfo.changes) ? latestInfo.changes : [];
+    const popup = document.createElement('div');
+    popup.id = 'berasn-update-popup';
+    popup.className = 'fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/60 p-4';
+    popup.innerHTML = `
+      <section role="dialog" aria-modal="true" class="w-full max-w-md bg-white p-4 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div><div class="text-[11px] font-bold uppercase tracking-wide text-blue-700">Pembaruan tersedia</div>
+          <h2 class="mt-1 text-lg font-bold text-slate-900">BER-ASN ${esc(latestInfo.version)}</h2></div>
+          <button type="button" id="berasn-popup-close" aria-label="Tutup" class="h-8 w-8 border border-slate-300 text-lg font-bold text-slate-600">×</button>
+        </div>
+        <ul class="mt-3 list-disc space-y-1.5 pl-5 text-xs leading-relaxed text-slate-700">${changes.slice(0,3).map(item => `<li>${esc(item)}</li>`).join('') || '<li>Penyempurnaan aplikasi dan perbaikan.</li>'}</ul>
+        <div class="mt-4 flex flex-wrap justify-end gap-2">
+          <button type="button" id="berasn-popup-detail" class="border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700">Detail</button>
+          <button type="button" id="berasn-popup-update" class="bg-blue-600 px-3 py-2 text-xs font-bold text-white">Perbarui</button>
+        </div>
+      </section>`;
+    document.body.appendChild(popup);
+    popup.querySelector('#berasn-popup-close').addEventListener('click', () => popup.remove());
+    popup.querySelector('#berasn-popup-detail').addEventListener('click', () => { popup.remove(); showDetails(); });
+    popup.querySelector('#berasn-popup-update').addEventListener('click', () => { popup.remove(); applyUpdate(); });
+  }
   async function checkVersion() {
     if (!navigator.onLine) return;
     try {
       const response = await fetch('./version.json?check=' + Date.now(), { cache: 'no-store' });
       if (!response.ok) return;
       const info = await response.json();
-      latestVersion = String(info.version || '');
-      if (latestVersion && latestVersion !== APP_VERSION) showUpdate();
-    } catch (_) { /* Offline: gunakan versi cache yang sudah terpasang. */ }
-  }
-
-  updateLater?.addEventListener('click', () => { updateDismissed = true; hideUpdate(); });
-  updateNow?.addEventListener('click', async () => {
-    if (examIsRunning()) {
-      alert('Selesaikan ujian terlebih dahulu. Pembaruan tidak akan mengganggu sesi ujian.');
-      return;
-    }
-    const activeWorker = registration?.active || navigator.serviceWorker?.controller;
-    if (!activeWorker) {
-      alert('Koneksi aplikasi belum siap untuk pembaruan. Tutup lalu buka kembali aplikasi saat online.');
-      return;
-    }
-    updateNow.disabled = true;
-    updateNow.textContent = 'Mengunduh...';
-    const channel = new MessageChannel();
-    channel.port1.onmessage = (event) => {
-      if (event.data?.ok) {
-        updateNow.textContent = 'Memuat ulang...';
-        window.location.reload();
+      if (!info?.version) return;
+      latestInfo = info;
+      if (updateAvailable()) {
+        updateCard();
+        maybeShowFirstPopup();
       } else {
-        updateNow.disabled = false;
-        updateNow.textContent = 'Coba Lagi';
-        alert('Pembaruan belum berhasil diunduh. Periksa koneksi internet lalu coba lagi.');
+        document.getElementById('berasn-update-card')?.remove();
       }
-    };
-    activeWorker.postMessage({ type: 'BERASN_APPLY_UPDATE', version: latestVersion }, [channel.port2]);
-  });
-
+    } catch (_) { /* Tetap gunakan versi yang sudah tersimpan saat offline. */ }
+  }
+  const observeDashboard = () => {
+    const root = document.getElementById('app-content');
+    if (!root || !window.MutationObserver) return;
+    new MutationObserver(() => updateCard()).observe(root, { childList: true, subtree: false });
+  };
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', async () => {
+      observeDashboard();
       try {
         registration = await navigator.serviceWorker.register('./service-worker.js', { scope: './' });
         await checkVersion();
