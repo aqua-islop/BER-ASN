@@ -5100,8 +5100,9 @@ Pembahasan: Penjelasan prioritas nilai tertinggi.`}</pre>
     function toggleQuestionDrawer() {
       const panel = document.getElementById('question-grid-panel');
       if (panel) {
-        panel.classList.toggle('hidden');
-        panel.classList.toggle('flex');
+        const isHidden = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden', !isHidden);
+        panel.classList.toggle('flex', isHidden);
       }
     }
 
