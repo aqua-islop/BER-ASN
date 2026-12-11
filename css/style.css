@@ -149,7 +149,7 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
 @media (max-width: 1023px) {
   /* Panel harus benar-benar tertutup saat class hidden aktif. */
   #question-grid-panel.hidden { display: none !important; }
-  #question-grid-panel:not(.hidden) { display: flex; }
+  #question-grid-panel:not(.hidden) { display: flex !important; }
   #question-grid-panel {
     position: fixed;
     top: 0;
