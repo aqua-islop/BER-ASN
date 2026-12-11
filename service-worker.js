@@ -92,7 +92,21 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => name.startsWith('berasn-app-') && name !== CACHE_NAME).map(name => caches.delete(name)));
+    const current = await caches.open(CACHE_NAME);
+    // Preserve downloaded package scripts while replacing the old app shell cache.
+    for (const name of names.filter(item => item.startsWith('berasn-app-') && item !== CACHE_NAME)) {
+      const oldCache = await caches.open(name);
+      for (const request of await oldCache.keys()) {
+        const url = new URL(request.url);
+        if (url.pathname.includes('/js/data/') && url.pathname.endsWith('.js')) {
+          if (!(await current.match(request))) {
+            const response = await oldCache.match(request);
+            if (response) await current.put(request, response);
+          }
+        }
+      }
+      await caches.delete(name);
+    }
     await self.clients.claim();
   })());
 });
