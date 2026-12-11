@@ -1,8 +1,9 @@
 {
   "version": "2026.12.11.2",
   "changes": [
-    "Notifikasi pembaruan kini menampilkan ringkasan perubahan versi terbaru.",
-    "Tombol Detail membuka catatan perubahan lengkap dan dapat ditutup tanpa menghilangkan pemberitahuan di dashboard.",
-    "Proses Perbarui dilengkapi status unduhan dan tetap melindungi sesi ujian yang sedang berjalan."
+    "Bank Soal kini memiliki katalog paket bawaan yang menampilkan nama, jenis ujian, jumlah soal, dan durasi.",
+    "Paket bawaan dapat diunduh satu per satu, digunakan saat offline, lalu dihapus dari perangkat dan diunduh kembali saat online.",
+    "Penghapusan paket tidak menghapus riwayat skor atau pembahasan yang sudah tersimpan; sesi ujian aktif dan tertunda dilindungi.",
+    "Notifikasi pembaruan menampilkan ringkasan perubahan, detail versi, serta tombol Perbarui yang dapat disimpan sebagai pemberitahuan di dashboard."
   ]
 }
