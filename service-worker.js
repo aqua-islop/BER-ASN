@@ -46,18 +46,6 @@ function cleanUrl(value) {
   return url.href;
 }
 
-async function getManifestPackageUrls(cacheManifestResponse = null) {
-  let response = cacheManifestResponse;
-  if (!response) response = await fetch(MANIFEST_URL, { cache: 'no-store' });
-  if (!response || !response.ok) throw new Error('Manifest paket tidak tersedia');
-  const manifest = await response.clone().json();
-  if (!manifest || !Array.isArray(manifest.packages)) throw new Error('Format manifest paket tidak valid');
-
-  const files = [...new Set(manifest.packages)].filter(file =>
-    typeof file === 'string' && /^[a-zA-Z0-9_-]+\.js$/.test(file)
-  );
-  return files.map(file => new URL('js/data/' + file, SCOPE_URL).href);
-}
 
 async function fetchFresh(url) {
   const response = await fetch(url + (url.includes('?') ? '&' : '?') + 'refresh=' + Date.now(), { cache: 'no-store' });
