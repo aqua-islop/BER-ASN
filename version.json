@@ -1,6 +1,8 @@
 {
-  "version": "2026.12.11.7",
+  "version": "2026.12.11.8",
   "changes": [
+    "Saat sidebar menjadi mini bar, logo BER-ASN disembunyikan dan hanya ikon panah yang ditampilkan.",
+    "Urutan menu sidebar tablet/PC menjadi Beranda, Bank Soal, Unggah File, lalu Skor.",
     "Sidebar PC dan tablet portrait/landscape kini konsisten, dengan mode penuh dan mini bar ikon di sisi kiri.",
     "Memilih menu tidak lagi otomatis menutup sidebar; tombol di header sidebar mengubah mode mini dan penuh.",
     "Popup pembaruan hanya muncul sekali per versi; setelah ditutup, kartu pembaruan tetap tersedia di beranda.",
