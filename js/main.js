@@ -5,6 +5,7 @@
       try {
         await loadBuiltinPackagesFromManifest();
         await loadAppStorage();
+        await migrateLegacyBuiltinPackages();
       } catch (err) {
         console.error('Init storage error:', err);
         AppState.packages = getBuiltinPackages();
