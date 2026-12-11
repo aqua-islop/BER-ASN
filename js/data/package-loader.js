@@ -23,23 +23,18 @@ async function loadBuiltinPackagesFromManifest() {
 }
 
 async function cacheBuiltinPackageScript(entry) {
-  if (!('serviceWorker' in navigator)) return;
+  if (!('caches' in window)) return;
+  const url = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
   try {
-    const registration = await navigator.serviceWorker.ready;
-    if (!registration.active) return;
-    await new Promise((resolve, reject) => {
-      const channel = new MessageChannel();
-      channel.port1.onmessage = event => {
-        if (event.data && event.data.ok) resolve();
-        else reject(new Error('Cache paket gagal disimpan.'));
-      };
-      registration.active.postMessage({
-        type: 'BERASN_CACHE_PACKAGE',
-        url: new URL(entry.file, PACKAGE_MANIFEST_URL).href
-      }, [channel.port2]);
-    });
+    // Cache langsung dari halaman agar kompatibel dengan service worker versi lama.
+    const response = await fetch(url, { cache: 'no-store' });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const appVersion = document.querySelector('meta[name="app-version"]')?.content || 'legacy';
+    const cache = await caches.open('berasn-app-' + appVersion);
+    await cache.put(url, response.clone());
   } catch (error) {
-    console.warn('BER-ASN: paket tersimpan di penyimpanan lokal, cache offline tambahan gagal.', error);
+    // Script yang baru dimuat tetap tersimpan di IndexedDB; cache tambahan dicoba lagi nanti.
+    console.warn('BER-ASN: cache offline tambahan paket belum berhasil.', error);
   }
 }
 
@@ -87,6 +82,23 @@ async function loadBuiltinPackageById(id) {
 
   builtinPackageLoads.set(id, task);
   return task;
+}
+
+async function migrateLegacyBuiltinPackages() {
+  if (!('caches' in window)) return;
+  for (const entry of BUILTIN_PACKAGE_CATALOG) {
+    if (AppState.packages.some(pkg => pkg.id === entry.id)) continue;
+    const url = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
+    let cached = false;
+    try { cached = Boolean(await caches.match(url)); } catch (_) {}
+    if (!cached) continue;
+    try {
+      await loadBuiltinPackageById(entry.id);
+      console.info('BER-ASN: paket bawaan lama dipertahankan:', entry.id);
+    } catch (error) {
+      console.warn('BER-ASN: migrasi paket bawaan tertunda:', entry.id, error);
+    }
+  }
 }
 
 async function removeBuiltinPackagePayload(id) {
