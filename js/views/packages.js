@@ -176,7 +176,7 @@
           .filter(it => it.score > 0);
         const top = Math.max(0, ...scored.map(it => it.score));
         indexedPackages = scored.filter(it => it.score >= top * 0.7);
-        otherTabHits = AppState.packages.filter(p => getPackageExamType(p) === otherTab && scorePackageForQuery(p, qTokens) > 0).length;
+        otherTabHits = AppState.packages.filter(p => !isBuiltinPackageId(p.id) && getPackageExamType(p) === otherTab && scorePackageForQuery(p, qTokens) > 0).length;
       }
       const otherTabHint = otherTabHits
         ? `<p class="text-xs text-slate-500 mb-2">${otherTabHits} paket cocok di tab ${otherTab}. <button type="button" onclick="setPackagesTab('${otherTab}')" class="font-semibold underline">Buka</button></p>`
