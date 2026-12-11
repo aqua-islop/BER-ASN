@@ -104,7 +104,7 @@
       if (qTextEl) qTextEl.innerHTML = renderRichQuestionText(q);
 
       if (figContainer) {
-        if (q.figural && AppState.exam.packageId === DEFAULT_PACKAGE.id) {
+        if (q.figural && AppState.exam.packageId === 'pkg-skd-default-2026') {
           figContainer.innerHTML = renderFiguralSVG(q.num);
           figContainer.classList.remove('hidden');
         } else {
