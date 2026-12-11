@@ -94,9 +94,13 @@ async function removeBuiltinPackagePayload(id) {
   const entry = BUILTIN_PACKAGE_CATALOG.find(item => item.id === id);
   if (!entry || !('caches' in window)) return;
   const payloadUrl = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
-  const names = await caches.keys();
-  await Promise.all(names.filter(name => name.startsWith('berasn-app-')).map(async name => {
-    const cache = await caches.open(name);
-    await cache.delete(payloadUrl);
-  }));
+  try {
+    const names = await caches.keys();
+    await Promise.all(names.filter(name => name.startsWith('berasn-app-')).map(async name => {
+      const cache = await caches.open(name);
+      await cache.delete(payloadUrl);
+    }));
+  } catch (error) {
+    console.warn('BER-ASN: cache paket tidak dapat dibersihkan; data utama sudah dihapus dari penyimpanan paket.', error);
+  }
 }
