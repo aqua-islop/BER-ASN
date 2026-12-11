@@ -6,7 +6,7 @@
   "lang": "id-ID",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#102B55",
   "theme_color": "#102B55",
