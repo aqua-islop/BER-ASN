@@ -1,8 +1,8 @@
 {
-  "version": "2026.12.11.3",
+  "version": "2026.12.11.4",
   "changes": [
-    "Memperbaiki pemberitahuan pembaruan agar tetap tersimpan setelah pop-up ditutup.",
-    "Kartu pembaruan tetap muncul di bawah dashboard sampai pengguna menekan Perbarui.",
-    "Status pembaruan kini dipisahkan dari versi aplikasi yang sedang aktif agar tidak hilang setelah aplikasi dibuka ulang."
+    "Memperbaiki agar pemberitahuan pembaruan tetap tersimpan setelah pop-up ditutup.",
+    "Kartu pembaruan tetap muncul di bawah dashboard sampai pembaruan dikonfirmasi.",
+    "Mempertahankan mekanisme pembaruan otomatis aplikasi yang sudah digunakan sebelumnya."
   ]
 }
