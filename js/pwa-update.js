@@ -135,6 +135,8 @@
     }
   }
   function maybeShowFirstPopup() {
+    // Jangan menutupi layar ujian; cek ulang pada pemeriksaan versi berikutnya.
+    if (examIsRunning()) return;
     const key = 'beras_update_popup_' + String(latestInfo.version);
     try {
       if (localStorage.getItem(key)) return;
