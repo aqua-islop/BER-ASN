@@ -54,20 +54,8 @@ async function loadBuiltinPackageById(id) {
   if (existing) return existing;
   if (deletedBuiltinPackageIds.has(id)) {
     if (!navigator.onLine) throw new Error('Paket sudah dihapus. Sambungkan internet untuk mengunduhnya kembali.');
-    const url = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
-    const response = await fetch(url, { cache: 'no-store' });
-    if (!response.ok) throw new Error('Gagal mengunduh ulang data paket.');
-    try {
-      const version = document.querySelector('meta[name="app-version"]')?.content || 'legacy';
-      const cache = await caches.open('berasn-app-' + version);
-      await cache.put(url, response.clone());
-    } catch (error) { console.warn('BER-ASN: cache paket tidak tersedia.', error); }
-    const loaded = getBuiltinPackages().find(pkg => pkg.id === id);
-    if (!loaded) throw new Error('Data paket belum tersedia. Muat ulang aplikasi dan coba lagi.');
+    // Izinkan alur normal di bawah memuat ulang script (atau memakai objek yang masih ada di memori).
     deletedBuiltinPackageIds.delete(id);
-    AppState.packages.push(loaded);
-    await savePackagesToStorage();
-    return loaded;
   }
   if (builtinPackageLoads.has(id)) return builtinPackageLoads.get(id);
 
