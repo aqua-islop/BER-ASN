@@ -1,9 +1,10 @@
 {
-  "version": "2026.12.11.6",
+  "version": "2026.12.11.7",
   "changes": [
     "Sidebar PC dan tablet portrait/landscape kini konsisten, dengan mode penuh dan mini bar ikon di sisi kiri.",
     "Memilih menu tidak lagi otomatis menutup sidebar; tombol di header sidebar mengubah mode mini dan penuh.",
     "Popup pembaruan hanya muncul sekali per versi; setelah ditutup, kartu pembaruan tetap tersedia di beranda.",
-    "Memperbaiki lapisan popup agar tampil di depan antarmuka aplikasi."
+    "Memperbaiki lapisan popup agar tampil di depan antarmuka aplikasi.",
+    "Perbaikan lanjutan: offset sidebar dibatasi hanya untuk tablet dan PC agar tampilan mobile tetap penuh."
   ]
 }
