@@ -145,15 +145,20 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
   background-position: center top;
 }
 
-/* Area navigasi nomor: tinggi panel dibatasi viewport, grid menjadi satu-satunya area scroll. */
+/* Panel navigasi nomor: panel memenuhi viewport dan grid mengambil sisa ruang untuk scroll. */
 #question-grid-panel {
   min-height: 0;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+#question-grid-panel > :not(#exam-number-grid) {
+  flex-shrink: 0;
 }
 #exam-number-grid {
   flex: 1 1 0%;
   min-height: 0;
-  height: 0;
-  overflow-y: auto;
+  height: auto;
+  overflow-y: scroll;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
