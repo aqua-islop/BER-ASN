@@ -1,6 +1,8 @@
 (() => {
   const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
   const UPDATE_INFO_KEY = 'beras_update_info';
+  const PENDING_UPDATE_KEY = 'beras_update_pending_version';
+  const APPLIED_UPDATE_KEY = 'beras_update_applied_version';
   let latestInfo = (() => {
     try { return JSON.parse(localStorage.getItem(UPDATE_INFO_KEY) || 'null'); }
     catch (_) { return null; }
@@ -14,7 +16,13 @@
     return !!overlay && !overlay.classList.contains('hidden');
   }
   function updateAvailable() {
-    return latestInfo && String(latestInfo.version) !== APP_VERSION;
+    if (!latestInfo?.version) return false;
+    try {
+      return String(latestInfo.version) !== APP_VERSION ||
+        localStorage.getItem(PENDING_UPDATE_KEY) === String(latestInfo.version);
+    } catch (_) {
+      return String(latestInfo.version) !== APP_VERSION;
+    }
   }
   function updateCard() {
     const root = document.getElementById('app-content');
@@ -82,21 +90,31 @@
   async function waitForUpdatedWorker() {
     if (!registration) throw new Error('Registrasi service worker belum tersedia.');
     await registration.update();
-    const deadline = Date.now() + 30000;
+    const deadline = Date.now() + 45000;
+
     while (Date.now() < deadline) {
+      let waiting = registration.waiting;
       const installing = registration.installing;
-      if (installing) {
+
+      if (!waiting && installing) {
         await new Promise(resolve => {
-          if (installing.state === 'activated' || installing.state === 'redundant') return resolve();
+          if (installing.state === 'installed' || installing.state === 'activated' || installing.state === 'redundant') return resolve();
           const check = () => {
-            if (installing.state === 'activated' || installing.state === 'redundant') {
+            if (installing.state === 'installed' || installing.state === 'activated' || installing.state === 'redundant') {
               installing.removeEventListener('statechange', check);
               resolve();
             }
           };
           installing.addEventListener('statechange', check);
+          setTimeout(resolve, 20000);
         });
+        waiting = registration.waiting;
       }
+
+      if (waiting && waiting.state === 'installed') {
+        waiting.postMessage({ type: 'BERASN_ACTIVATE_UPDATE' });
+      }
+
       const active = registration.active;
       if (active && active.state === 'activated') {
         const version = await readWorkerVersion(active);
@@ -114,6 +132,18 @@
     const buttons = ['berasn-card-update', 'berasn-popup-update'];
     buttons.forEach(id => { const el = document.getElementById(id); if (el) { el.disabled = true; el.textContent = 'Menyiapkan...'; } });
     try {
+      // Jika shell aplikasi sudah memuat versi baru lebih dahulu, tetap tampilkan
+      // pemberitahuan sampai pengguna menekan Perbarui.
+      if (String(latestInfo.version) === APP_VERSION) {
+        try {
+          localStorage.setItem(APPLIED_UPDATE_KEY, String(latestInfo.version));
+          localStorage.removeItem(PENDING_UPDATE_KEY);
+          localStorage.removeItem(UPDATE_INFO_KEY);
+        } catch (_) {}
+        document.getElementById('berasn-update-card')?.remove();
+        window.location.reload();
+        return;
+      }
       const worker = await waitForUpdatedWorker();
       await new Promise((resolve, reject) => {
         const channel = new MessageChannel();
@@ -127,6 +157,11 @@
       });
       const card = document.getElementById('berasn-update-card');
       if (card) card.innerHTML = '<p class="text-sm font-semibold text-slate-700">Pembaruan berhasil disiapkan. Memuat ulang aplikasi…</p>';
+      try {
+        localStorage.setItem(APPLIED_UPDATE_KEY, String(latestInfo.version));
+        localStorage.removeItem(PENDING_UPDATE_KEY);
+        localStorage.removeItem(UPDATE_INFO_KEY);
+      } catch (_) {}
       window.location.reload();
     } catch (error) {
       applying = false;
@@ -172,13 +207,26 @@
       const info = await response.json();
       if (!info?.version) return;
       latestInfo = info;
-      try { localStorage.setItem(UPDATE_INFO_KEY, JSON.stringify(info)); } catch (_) {}
+      try {
+        localStorage.setItem(UPDATE_INFO_KEY, JSON.stringify(info));
+        const version = String(info.version);
+        const appliedVersion = localStorage.getItem(APPLIED_UPDATE_KEY);
+        const pendingVersion = localStorage.getItem(PENDING_UPDATE_KEY);
+        if (appliedVersion === version) {
+          localStorage.removeItem(PENDING_UPDATE_KEY);
+        } else if (version !== APP_VERSION || pendingVersion === version) {
+          localStorage.setItem(PENDING_UPDATE_KEY, version);
+        }
+      } catch (_) {}
       if (updateAvailable()) {
         updateCard();
         maybeShowFirstPopup();
       } else {
         document.getElementById('berasn-update-card')?.remove();
-        try { localStorage.removeItem(UPDATE_INFO_KEY); } catch (_) {}
+        try {
+          localStorage.removeItem(UPDATE_INFO_KEY);
+          localStorage.removeItem(PENDING_UPDATE_KEY);
+        } catch (_) {}
       }
     } catch (_) { /* Tetap gunakan versi yang sudah tersimpan saat offline. */ }
   }
