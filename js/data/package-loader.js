@@ -112,9 +112,10 @@ async function migrateLegacyBuiltinPackages() {
 
 async function removeBuiltinPackagePayload(id) {
   const entry = BUILTIN_PACKAGE_CATALOG.find(item => item.id === id);
-  if (!entry || !('caches' in window)) return;
-  const payloadUrl = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
+  if (!entry) return;
   deletedBuiltinPackageIds.add(id);
+  if (!('caches' in window)) return;
+  const payloadUrl = new URL(entry.file, PACKAGE_MANIFEST_URL).href;
   try {
     const names = await caches.keys();
     await Promise.all(names.filter(name => name.startsWith('berasn-app-')).map(async name => {
