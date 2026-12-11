@@ -2,6 +2,7 @@
   const APP_VERSION = document.querySelector('meta[name="app-version"]')?.content || '1';
   const UPDATE_INFO_KEY = 'beras_update_info';
   const PENDING_UPDATE_KEY = 'beras_update_pending_version';
+  const APPLIED_UPDATE_KEY = 'beras_update_applied_version';
   let latestInfo = (() => {
     try { return JSON.parse(localStorage.getItem(UPDATE_INFO_KEY) || 'null'); }
     catch (_) { return null; }
@@ -125,6 +126,7 @@
       // pemberitahuan sampai pengguna menekan Perbarui.
       if (String(latestInfo.version) === APP_VERSION) {
         try {
+          localStorage.setItem(APPLIED_UPDATE_KEY, String(latestInfo.version));
           localStorage.removeItem(PENDING_UPDATE_KEY);
           localStorage.removeItem(UPDATE_INFO_KEY);
         } catch (_) {}
@@ -145,6 +147,11 @@
       });
       const card = document.getElementById('berasn-update-card');
       if (card) card.innerHTML = '<p class="text-sm font-semibold text-slate-700">Pembaruan berhasil disiapkan. Memuat ulang aplikasi…</p>';
+      try {
+        localStorage.setItem(APPLIED_UPDATE_KEY, String(latestInfo.version));
+        localStorage.removeItem(PENDING_UPDATE_KEY);
+        localStorage.removeItem(UPDATE_INFO_KEY);
+      } catch (_) {}
       window.location.reload();
     } catch (error) {
       applying = false;
@@ -192,9 +199,13 @@
       latestInfo = info;
       try {
         localStorage.setItem(UPDATE_INFO_KEY, JSON.stringify(info));
-        const popupWasShown = localStorage.getItem('beras_update_popup_' + String(info.version)) === '1';
-        if (String(info.version) !== APP_VERSION || popupWasShown) {
-          localStorage.setItem(PENDING_UPDATE_KEY, String(info.version));
+        const version = String(info.version);
+        const appliedVersion = localStorage.getItem(APPLIED_UPDATE_KEY);
+        const pendingVersion = localStorage.getItem(PENDING_UPDATE_KEY);
+        if (appliedVersion === version) {
+          localStorage.removeItem(PENDING_UPDATE_KEY);
+        } else if (version !== APP_VERSION || pendingVersion === version) {
+          localStorage.setItem(PENDING_UPDATE_KEY, version);
         }
       } catch (_) {}
       if (updateAvailable()) {
