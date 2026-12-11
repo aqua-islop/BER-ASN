@@ -1,5 +1,5 @@
 /* BER-ASN PWA Service Worker */
-const APP_VERSION = '2026.12.11.3';
+const APP_VERSION = '2026.12.11.4';
 const CACHE_NAME = `berasn-app-${APP_VERSION}`;
 const SCOPE_URL = self.registration.scope;
 const INDEX_URL = new URL('index.html', SCOPE_URL).href;
@@ -84,7 +84,7 @@ self.addEventListener('install', event => {
       await cache.put(url, response.clone());
     }
 
-    // Worker baru menunggu konfirmasi pengguna sebelum mengambil alih aplikasi.
+    // Worker baru mengambil alih setelah seluruh aset berhasil diunduh.
   })());
 });
 
@@ -97,10 +97,6 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
-  if (event.data?.type === 'BERASN_ACTIVATE_UPDATE') {
-    event.waitUntil(self.skipWaiting());
-    return;
-  }
   if (event.data?.type === 'BERASN_GET_VERSION') {
     event.ports?.[0]?.postMessage({ ok: true, version: APP_VERSION });
     return;
