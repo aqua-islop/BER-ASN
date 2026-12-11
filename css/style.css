@@ -147,6 +147,9 @@ body.glass-borders-on #desktop-sidebar{background-color:rgba(46,45,37,.72)!impor
 
 /* Navigasi nomor: gunakan batas top/bottom, bukan tinggi tetap, agar flex scroll menghitung sisa ruang dengan benar. */
 @media (max-width: 1023px) {
+  /* Panel harus benar-benar tertutup saat class hidden aktif. */
+  #question-grid-panel.hidden { display: none !important; }
+  #question-grid-panel:not(.hidden) { display: flex; }
   #question-grid-panel {
     position: fixed;
     top: 0;
