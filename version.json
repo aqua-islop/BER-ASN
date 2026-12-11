@@ -1,3 +1,8 @@
 {
-  "version": "2026.12.11.1"
+  "version": "2026.12.11.2",
+  "changes": [
+    "Bank soal bawaan mulai ditata menjadi katalog paket yang dapat dikelola terpisah.",
+    "Pemberitahuan pembaruan menampilkan ringkasan perubahan, detail, dan tombol perbarui.",
+    "Penyempurnaan pengelolaan penyimpanan paket serta perlindungan riwayat dan sesi ujian."
+  ]
 }
