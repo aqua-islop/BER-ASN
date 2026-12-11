@@ -10,7 +10,6 @@ const ASSET_PATHS = [
   'css/style.css',
   'js/tailwind-config.js',
   'js/core/config.js',
-  'js/data/default-package.js',
   'js/data/registry.js',
   'js/data/package-loader.js',
   'js/core/state.js',
@@ -82,13 +81,8 @@ self.addEventListener('install', event => {
     try {
       const manifestResponse = await fetchFresh(MANIFEST_URL);
       await cache.put(MANIFEST_URL, manifestResponse.clone());
-      const packageUrls = await getManifestPackageUrls(manifestResponse);
-      for (const url of packageUrls) {
-        const response = await fetchFresh(url);
-        await cache.put(url, response.clone());
-      }
     } catch (error) {
-      console.warn('BER-ASN: cache paket tambahan belum lengkap.', error);
+      console.warn('BER-ASN: katalog paket belum tersimpan.', error);
     }
 
     await self.skipWaiting();
@@ -104,6 +98,22 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('message', event => {
+  if (event.data?.type === 'BERASN_CACHE_PACKAGE') {
+    const port = event.ports?.[0];
+    event.waitUntil((async () => {
+      try {
+        const url = new URL(event.data.url, SCOPE_URL);
+        if (url.origin !== self.location.origin || !url.pathname.startsWith(new URL('js/data/', SCOPE_URL).pathname)) throw new Error('URL paket tidak valid');
+        const response = await fetchFresh(url.href);
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(cleanUrl(url.href), response.clone());
+        port?.postMessage({ ok: true });
+      } catch (error) {
+        port?.postMessage({ ok: false, message: String(error) });
+      }
+    })());
+    return;
+  }
   if (event.data?.type !== 'BERASN_APPLY_UPDATE') return;
   const port = event.ports?.[0];
 
@@ -118,11 +128,7 @@ self.addEventListener('message', event => {
       const versionInfo = await versionResponse.clone().json();
       if (String(versionInfo.version) !== String(event.data.version)) throw new Error('Version mismatch');
 
-      const packageUrls = await getManifestPackageUrls(manifestResponse);
-      const allAssetUrls = [
-        ...ASSET_PATHS.map(path => new URL(path, SCOPE_URL).href),
-        ...packageUrls
-      ];
+      const allAssetUrls = ASSET_PATHS.map(path => new URL(path, SCOPE_URL).href);
       const assetResponses = await Promise.all(allAssetUrls.map(async url => [url, await fetchFresh(url)]));
 
       // Simpan aset hanya setelah seluruh aset inti dan paket baru berhasil diunduh.
